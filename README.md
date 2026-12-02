@@ -61,12 +61,28 @@ Pada Week 3, pengerjaan proyek **Smart Lapor** berfokus pada penyelesaian dokume
 
 
 ## 📌 Week 4
-### Ringkasan Eksekutif Week 4
+### Ringkasan Eksekutif Week 4 hari 1
 Pada Week 4, pengerjaan proyek **Smart Lapor** berfokus pada finalisasi dan penyelarasan seluruh isi dokumen **SRS (v1.0)** berdasarkan hasil evaluasi dan revisi dari dosen pengampu:
 1. **Pemecahan Diagram CRUD Secara Terpisah:** Memisahkan seluruh *Activity Diagram* (3 *swimlane* pola *tek-tok*) dan *Flowchart* pada modul kelola data (*Tanggapan, Kategori, Pengguna,* dan *Pengumuman*) menjadi diagram terpisah per operasi (`Create`, `Read & Search`, `Update`, dan `Delete`).
 2. **Revisi Struktur Basis Data (ERD & RAT 4 Entitas):** Menyesuaikan skema ERD Notasi Chen dan RAT menjadi **4 entitas utama** (`user`, `report`, `response`, dan `announcement`) sesuai arahan dosen, di mana atribut `category` dimasukkan langsung ke dalam entitas `report` dan entitas `announcement` berdiri secara independen tanpa relasi *Foreign Key*.
 3. **Penyempurnaan Alur Interaksi Pengguna:** Memperbaiki alur *Lihat Tanggapan Petugas (Masyarakat)* agar setiap aksi pengguna direspons terlebih dahulu oleh antarmuka aplikasi sebelum melanjutkan ke pemilihan laporan.
 4. **Finalisasi Bab 6 & Lampiran (Appendix A–C):** Melengkapi aturan bisnis (*Business Rules*), menambahkan istilah teknis pada *Appendix A: Glossary*, menyusun daftar pemetaan model pada *Appendix B: Analysis Models*, serta mendokumentasikan daftar kendala dan rencana pengembangan pada *Appendix C: Issues List*.
+5. (Implementasi Dasar Aplikasi Android)
+6. **Konfigurasi Proyek & Dependensi (`build.gradle.kts` & `AndroidManifest.xml`):**
+   * Menetapkan target minimum **Android 8.0 (API Level 26)** sesuai spesifikasi SRS Bab 4.3 dan Bab 5.4.
+   * Menambahkan pustaka **Navigation Compose**, **Lifecycle ViewModel Compose**, **Retrofit2 & OkHttp Logging Interceptor**, **DataStore Preferences**, serta **Coil**.
+   * Mengonfigurasi izin akses `INTERNET`, `CAMERA`, dan `usesCleartextTraffic` untuk komunikasi ke server lokal (`10.0.2.2:3000`).
+7. **Penyusunan Struktur Paket MVVM & Data Model (`data/model/Models.kt`):**
+   * Membangun struktur direktori modular (`data/model`, `data/local`, `data/remote`, `data/repository`, `ui/navigation`, `ui/screens`).
+   * Mendefinisikan *data class* (`User`, `Report`, `ReportResponse`, `Announcement`, dan `AuthResponse`) yang selaras 100% dengan skema 4 entitas pada ERD dan RAT.
+8. **Manajemen Sesi JWT & Penyimpanan Berkas Lokal (`data/local`):**
+   * Membuat `TokenManager.kt` berbasis **DataStore Preferences** untuk menyimpan *Access Token*, *Refresh Token*, dan *Role* pengguna secara aman.
+   * Membuat `LocalEvidenceStorage.kt` untuk memenuhi kebutuhan penyimpanan dan pembacaan ulang berkas foto maupun ringkasan bukti laporan secara lokal (**REQ-REP-07**).
+9. **Lapisan Jaringan REST API & Repository (`data/remote` & `data/repository`):**
+   * Menyiapkan `ApiService.kt` dan `RetrofitClient.kt` lengkap dengan *AuthInterceptor* untuk menyisipkan header `Authorization: Bearer <token>` secara otomatis.
+   * Membuat `SmartLaporRepository.kt` sebagai satu pintu akses data bagi *ViewModel*.
+10. **Kerangka Navigasi & Role-Based UI (`ui/navigation` & `MainActivity.kt`):**
+   * Menyusun `Screen.kt` dan `AppNavGraph.kt` untuk memisahkan alur halaman autentikasi, **Beranda Masyarakat**, dan **Dashboard Admin (Petugas)** sesuai kebutuhan **REQ-AUTH-05**.
 
 ### 📜 Daftar Riwayat Commit (Week 4)
 | No | Hash Commit | Pesan Commit |
