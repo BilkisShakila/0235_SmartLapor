@@ -83,6 +83,7 @@ Pada Week 4, pengerjaan proyek **Smart Lapor** berfokus pada finalisasi dan peny
    * Membuat `SmartLaporRepository.kt` sebagai satu pintu akses data bagi *ViewModel*.
 10. **Kerangka Navigasi & Role-Based UI (`ui/navigation` & `MainActivity.kt`):**
    * Menyusun `Screen.kt` dan `AppNavGraph.kt` untuk memisahkan alur halaman autentikasi, **Beranda Masyarakat**, dan **Dashboard Admin (Petugas)** sesuai kebutuhan **REQ-AUTH-05**.
+11. **Finalisasi SRS (28 November 2026:**
 
 ### 📜 Daftar Riwayat Commit (Week 4)
 | No | Hash Commit | Pesan Commit |
