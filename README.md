@@ -117,6 +117,15 @@ Pada Week 5 (`24 Desember 2026`), pengerjaan proyek **Smart Lapor** berfokus pad
 4. **Sistem Autentikasi JWT & Otorisasi RBAC (`middlewares/`, `controllers/`, `routes/`):**
    * Membuat `authMiddleware.js` untuk verifikasi *Bearer Token* (`verifyToken`) dan pembatasan hak akses khusus admin/petugas (`isAdmin`).
    * Mengimplementasikan `authController.js` dan `authRoutes.js` untuk *endpoint* `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh-token`, `POST /api/auth/logout`, dan `GET /api/auth/profile`.
+5. **Modul CRUDS Laporan (`controllers/reportController.js` & `routes/reportRoutes.js`):**
+   * Membangun *endpoint* `/api/reports` untuk pembuatan laporan oleh masyarakat, riwayat laporan pribadi (`/my`), detail laporan beserta daftar tanggapan, pencarian & filter (`?search=`, `?category=`, `?status=`), pembaruan laporan berstatus `pending`, serta penghapusan data.
+6. **Modul CRUDS Tanggapan Petugas (`controllers/responseController.js` & `routes/responseRoutes.js`):**
+   * Membangun *endpoint* `/api/responses` khusus Admin untuk mengirim dan memperbarui tanggapan tindak lanjut yang otomatis menyinkronkan perubahan status (`pending`, `in_progress`, `resolved`, `rejected`) pada tabel `reports`.
+7. **Modul CRUDS Pengumuman & Kelola Pengguna (`announcements` & `users`):**
+   * Mengimplementasikan `announcementController.js` dan `announcementRoutes.js` (`/api/announcements`) untuk publikasi informasi lingkungan oleh Admin.
+   * Mengimplementasikan `userController.js` dan `userRoutes.js` (`/api/users`) untuk manajemen akun pengguna serta pengaturan hak akses peran (*role*).
+8. **Pengujian Fungsional & Keamanan Endpoint API (Postman):**
+   * Melakukan pengujian integrasi seluruh operasi CRUDS, validasi token JWT, serta verifikasi penolakan akses (`403 Forbidden`) pada *endpoint* khusus Admin menggunakan Postman.
 
 ### 📜 Daftar Riwayat Commit Backend (`0235_API_SmartLapor`) — Week 5 (24 Desember 2026)
 
@@ -130,4 +139,5 @@ Pada Week 5 (`24 Desember 2026`), pengerjaan proyek **Smart Lapor** berfokus pad
 | 6 | `5ab626c` | `feat: tambah middleware verifikasi jwt dan otorisasi role admin` |
 | 7 | `5ab626c` | `feat: buat auth controller untuk register, login, refresh token, dan logout` |
 | 8 | `5ab626c` | `feat: daftarkan endpoint autentikasi pada server express` |
+| 10 | `<isi-hash-10>` | commit readme no 5-8
 
