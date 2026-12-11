@@ -122,12 +122,12 @@ Pada Week 5 (`24 Desember 2026`), pengerjaan proyek **Smart Lapor** berfokus pad
 
 | No | Hash Commit | Pesan Commit |
 | :--- | :--- | :--- |
-| 1 | `<isi-hash-1>` | `chore: initial setup project backend express` |
-| 2 | `<isi-hash-2>` | `feat: setup konfigurasi koneksi database postgresql dengan sequelize` |
-| 3 | `<isi-hash-3>` | `feat: setup server express dan verifikasi koneksi database` |
-| 4 | `<isi-hash-4>` | `feat: tambah model database user, category, report, response, dan announcement` |
-| 5 | `<isi-hash-5>` | `feat: definisikan relasi antar entitas dan sinkronisasi tabel postgresql` |
-| 6 | `<isi-hash-6>` | `feat: tambah middleware verifikasi jwt dan otorisasi role admin` |
-| 7 | `<isi-hash-7>` | `feat: buat auth controller untuk register, login, refresh token, dan logout` |
-| 8 | `<isi-hash-8>` | `feat: daftarkan endpoint autentikasi pada server express` |
+| 1 | `5ab626c` | `chore: initial setup project backend express` |
+| 2 | `5ab626c` | `feat: setup konfigurasi koneksi database postgresql dengan sequelize` |
+| 3 | `5ab626c` | `feat: setup server express dan verifikasi koneksi database` |
+| 4 | `5ab626c` | `feat: tambah model database user, category, report, response, dan announcement` |
+| 5 | `5ab626c` | `feat: definisikan relasi antar entitas dan sinkronisasi tabel postgresql` |
+| 6 | `5ab626c` | `feat: tambah middleware verifikasi jwt dan otorisasi role admin` |
+| 7 | `5ab626c` | `feat: buat auth controller untuk register, login, refresh token, dan logout` |
+| 8 | `5ab626c` | `feat: daftarkan endpoint autentikasi pada server express` |
 
