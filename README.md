@@ -15,25 +15,14 @@
 * **Nama:** Bilkis Aqilatusshakila
 * **NIM:** 20240140235
 
-**Navigasi:** [SRS Revision History](#-srs-revision-history) | [Week 1](#-week-1) | [Week 2](#-week-2) | [Week 3](#-week-3) | [Week 4](#-week-4)
+**Navigasi:** [SRS Revision History](#-srs-revision-history) | [Week 1](#-week-1) | [Week 2](#-week-2) | [Week 3](#-week-3) | [Week 4](#-week-4) | [Week 5](#-week-5)
 
 
 ## 📄 SRS Revision History
 
 Riwayat revisi dokumen *Software Requirement Specification* (SRS) proyek **Smart Lapor**:
 
-| Date | Version | Description | Author(s) |
-| :--- | :--- | :--- | :--- |
-| 13/11/2026 | 0.1 | Draft Version inisialisasi dokumen SRS, penentuan konsep, serta penyusunan Bab 1.1 (*Purpose*) | Bilkis Aqilatusshakila |
-| 20/11/2026 | 0.2 | Penyelesaian Bab 1 (*Introduction*): penambahan 1.2 *Document Conventions*, 1.3 *Intended Audience and Reading Suggestions*, 1.4 *Project Scope*, 1.5 *References*, dan 1.6 *Acronyms and Abbreviations* | Bilkis Aqilatusshakila |
-| 24/11/2026 | 0.3 | Penyelesaian SRS Bab 3 (*Functional Requirements*), Bab 4 (*External Interfaces*), dan Bab 5 (*Nonfunctional Requirements*); perancangan ERD Notasi Chen; serta revisi *Activity Diagram* | Bilkis Aqilatusshakila |
-| 25/11/2026 | 0.4 | Penyelesaian SRS Bab 6 (*Other Requirements* / Lampiran) | Bilkis Aqilatusshakila |
-| 01/12/2026 | 1.0 | Finalisasi dokumen SRS: pemecahan *Activity Diagram* & *Flowchart* per operasi CRUD, penyesuaian struktur ERD & RAT menjadi 4 tabel (entitas `announcement` independen & `category` sebagai atribut `report`), serta kelengkapan Appendix A–C | Bilkis Aqilatusshakila |
-
----
-
 ## 📌 Week 1
-
 ### Ringkasan Eksekutif Week 1
 Pada Week 1, pengerjaan proyek **Smart Lapor** berfokus pada perancangan konsep awal dan inisialisasi dokumentasi SRS:
 1. **Perancangan Konsep Aplikasi:** Penentuan tema Lingkungan & Sosial, pemetaan entitas data utama, dan perancangan modul CRUDS wajib.
@@ -41,10 +30,8 @@ Pada Week 1, pengerjaan proyek **Smart Lapor** berfokus pada perancangan konsep 
 3. **Konvensi Dokumen (*1.2 Document Conventions*):** Penetapan aturan penomoran hierarkis, kode identifikasi kebutuhan (`REQ-FUN` dan `REQ-NF`), serta standar format penulisan istilah teknis.
 4. **Target Pembaca (*1.3 Intended Audience and Reading Suggestions*):** Pemetaan sasaran pembaca dokumen (Dosen Pengampu, Asisten Praktikum, dan Pengembang Aplikasi) beserta panduan urutan pembacaan.
 
----
 
 ## 📌 Week 2
-
 ### Ringkasan Eksekutif Week 2
 Pada Week 2, pengerjaan proyek **Smart Lapor** berfokus pada penyelesaian dokumen SRS Bab 1 (*Introduction*) serta penyelarasan ruang lingkup fitur dengan persyaratan proyek akhir:
 1. **Ruang Lingkup Proyek (*1.4 Project Scope*):** Penjabaran spesifikasi teknis (Kotlin, Jetpack Compose, MVVM, REST API, PostgreSQL), sistem autentikasi JWT & *Role-Based UI*, pemetaan entitas utama, modul CRUDS, dan fitur *Local File Storage*.
@@ -58,10 +45,8 @@ Pada Week 2, pengerjaan proyek **Smart Lapor** berfokus pada penyelesaian dokume
 | :--- | :--- | :--- |
 | 1 | `d76d821` | `Initial commit` |
 
----
 
 ## 📌 Week 3
-
 ### Ringkasan Eksekutif Week 3
 Pada Week 3, pengerjaan proyek **Smart Lapor** berfokus pada penyelesaian dokumen SRS Bab 3, Bab 4, dan Bab 5 serta penyempurnaan perancangan diagram sistem sesuai arahan asisten praktikum:
 1. **Penyusunan SRS Bab 3 (*Functional Requirements*):** Penjabaran lengkap kebutuhan fungsional seluruh fitur peran Masyarakat dan Admin (`3.1` – `3.6`) beserta alur logika sistem.
@@ -72,7 +57,6 @@ Pada Week 3, pengerjaan proyek **Smart Lapor** berfokus pada penyelesaian dokume
 6. **Penyusunan SRS Bab 6 (*Other Requirements*):** Penyelesaian bagian akhir dokumen SRS beserta kelengkapan lampiran dokumentasi.
 
 ### 📜 Daftar Riwayat Commit (Week 3)
-
 | No | Hash Commit | Pesan Commit |
 | :--- | :--- | :--- |
 | 1 | `<isi-hash-1>` | `docs: update SRS Bab 3-5, ERD, dan revisi Activity Diagram` |
@@ -81,10 +65,8 @@ Pada Week 3, pengerjaan proyek **Smart Lapor** berfokus pada penyelesaian dokume
 ---
 
 ## 📌 Week 4
-
 ### Ringkasan Eksekutif Week 4
 Pada Week 4, pengerjaan proyek **Smart Lapor** terbagi menjadi finalisasi dokumen SRS (v1.0) dan implementasi fondasi awal aplikasi Android (`0235_SmartLapor`):
-
 **A. Finalisasi Dokumen SRS (v1.0)**
 1. **Pemecahan Diagram CRUD Secara Terpisah:** Memisahkan seluruh *Activity Diagram* (3 *swimlane* pola tek-tok) dan *Flowchart* pada modul kelola data (Tanggapan, Pengguna, dan Pengumuman) menjadi diagram terpisah per operasi (*Create*, *Read & Search*, *Update*, dan *Delete*).
 2. **Revisi Struktur Basis Data (ERD & RAT 4 Entitas):** Menyesuaikan skema ERD Notasi Chen dan RAT menjadi 4 entitas utama (`user`, `report`, `response`, dan `announcement`) sesuai arahan dosen, di mana atribut `category` dimasukkan langsung ke dalam entitas `report` dan entitas `announcement` berdiri secara independen tanpa relasi *Foreign Key*.
@@ -118,3 +100,34 @@ Pada Week 4, pengerjaan proyek **Smart Lapor** terbagi menjadi finalisasi dokume
 | 4 | `<isi-hash-4>` | `feat: implementasi TokenManager DataStore dan LocalEvidenceStorage` |
 | 5 | `<isi-hash-5>` | `feat: setup lapisan jaringan Retrofit, AuthInterceptor, dan SmartLaporRepository` |
 | 6 | `<isi-hash-6>` | `feat: bangun kerangka navigasi dan Role-Based UI pada AppNavGraph` |
+
+## 📌 Week 5
+
+### Ringkasan Eksekutif Week 5 (24 Desember 2026)
+Pada Week 5 (`24 Desember 2026`), pengerjaan proyek **Smart Lapor** berfokus pada pembangunan layanan Backend REST API (`0235_API_SmartLapor`), integrasi basis data PostgreSQL, pemodelan entitas, dan sistem autentikasi JWT:
+
+1. **Inisialisasi Proyek Backend & Konfigurasi Lingkungan (`package.json` & `.gitignore`):**
+   * Menginisialisasi proyek Node.js & Express.js pada repositori `0235_API_SmartLapor` serta memasang pustaka utama (`express`, `cors`, `dotenv`, `bcrypt`, `jsonwebtoken`, `sequelize`, `pg`, `pg-hstore`, dan `nodemon`).
+   * Mengonfigurasi `.gitignore` untuk mengamankan kredensial `.env` dan mengecualikan direktori `node_modules/`.
+2. **Koneksi Basis Data PostgreSQL & Server Utama (`config/database.js` & `server.js`):**
+   * Membuat basis data `smart_lapor` pada PostgreSQL lokal dan menghubungkannya ke Express menggunakan Sequelize ORM.
+   * Menyiapkan titik masuk server (`server.js`) serta memverifikasi status koneksi dan sinkronisasi tabel basis data.
+3. **Pemodelan Entitas & Relasi Basis Data (`models/`):**
+   * Mendefinisikan skema model Sequelize beserta relasi antar entitas (*Foreign Key*) dan menjalankan sinkronisasi otomatis (`sequelize.sync`) ke PostgreSQL.
+4. **Sistem Autentikasi JWT & Otorisasi RBAC (`middlewares/`, `controllers/`, `routes/`):**
+   * Membuat `authMiddleware.js` untuk verifikasi *Bearer Token* (`verifyToken`) dan pembatasan hak akses khusus admin/petugas (`isAdmin`).
+   * Mengimplementasikan `authController.js` dan `authRoutes.js` untuk *endpoint* `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh-token`, `POST /api/auth/logout`, dan `GET /api/auth/profile`.
+
+### 📜 Daftar Riwayat Commit Backend (`0235_API_SmartLapor`) — Week 5 (24 Desember 2026)
+
+| No | Hash Commit | Pesan Commit |
+| :--- | :--- | :--- |
+| 1 | `<isi-hash-1>` | `chore: initial setup project backend express` |
+| 2 | `<isi-hash-2>` | `feat: setup konfigurasi koneksi database postgresql dengan sequelize` |
+| 3 | `<isi-hash-3>` | `feat: setup server express dan verifikasi koneksi database` |
+| 4 | `<isi-hash-4>` | `feat: tambah model database user, category, report, response, dan announcement` |
+| 5 | `<isi-hash-5>` | `feat: definisikan relasi antar entitas dan sinkronisasi tabel postgresql` |
+| 6 | `<isi-hash-6>` | `feat: tambah middleware verifikasi jwt dan otorisasi role admin` |
+| 7 | `<isi-hash-7>` | `feat: buat auth controller untuk register, login, refresh token, dan logout` |
+| 8 | `<isi-hash-8>` | `feat: daftarkan endpoint autentikasi pada server express` |
+
