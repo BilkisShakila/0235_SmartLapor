@@ -4,22 +4,21 @@
 **Smart Lapor** adalah aplikasi Android yang dirancang untuk memfasilitasi masyarakat dalam melaporkan kerusakan lingkungan maupun masalah fasilitas publik di sekitar mereka secara cepat dan terstruktur, serta menyediakan alur pemantauan status dan tindak lanjut yang transparan bagi admin/petugas.
 
 ### 🔗 Tautan Repositori
-* **Mobile App (Android):** [0235_SmartLapor](https://github.com/BilkisShakila/0235_SmartLapor)
-* **REST API (Backend):** [0235_API_SmartLapor](https://github.com/BilkisShakila/0235_API_SmartLapor)
+- **Mobile App (Android):** [0235_SmartLapor](https://github.com/BilkisShakila/0235_SmartLapor)
+- **REST API (Backend):** [0235_API_SmartLapor](https://github.com/BilkisShakila/0235_API_SmartLapor)
 
 ### 🛠️ Teknologi Utama
-* **Mobile:** Kotlin, Jetpack Compose (Material 3), Navigation Compose, MVVM, Retrofit2, OkHttp, DataStore Preferences, Coil
-* **Backend & Database:** Node.js, Express.js, Sequelize ORM, PostgreSQL
-* **Keamanan & Penyimpanan:** Autentikasi JWT (*Access & Refresh Token*), *Role-Based UI* (Masyarakat & Admin), dan *Local File Storage*
+- **Mobile:** Kotlin, Jetpack Compose (Material 3), Navigation Compose, MVVM, Retrofit2, OkHttp, DataStore Preferences, Coil
+- **Backend & Database:** Node.js, Express.js, Sequelize ORM, PostgreSQL
+- **Keamanan & Penyimpanan:** Autentikasi JWT (*Access & Refresh Token*), *Role-Based UI* (Masyarakat & Admin), dan *Local File Storage*
+
 ### 👤 Pengembang
-* **Nama:** Bilkis Aqilatusshakila
-* **NIM:** 20240140235
+- **Nama:** Bilkis Aqilatusshakila
+- **NIM:** 20240140235
 
-**Navigasi:** [SRS Revision History](#-srs-revision-history) | [Week 1](#-week-1) | [Week 2](#-week-2) | [Week 3](#-week-3) | [Week 4](#-week-4) | [Week 5](#-week-5)
-
+**Navigasi:** [SRS Revision History](#-srs-revision-history) | [Week 1](#-week-1) | [Week 2](#-week-2) | [Week 3](#-week-3) | [Week 4](#-week-4) | [Week 5](#-week-5) | [Week 6](#-week-6)
 
 ## 📄 SRS Revision History
-
 Riwayat revisi dokumen *Software Requirement Specification* (SRS) proyek **Smart Lapor**:
 
 ## 📌 Week 1
@@ -40,11 +39,9 @@ Pada Week 2, pengerjaan proyek **Smart Lapor** berfokus pada penyelesaian dokume
 4. **Inisialisasi Proyek & Repositori:** Pembuatan repositori GitHub proyek **Smart Lapor** (`Initial commit`).
 
 ### 📜 Daftar Riwayat Commit (Week 2)
-
 | No | Hash Commit | Pesan Commit |
 | :--- | :--- | :--- |
 | 1 | `d76d821` | `Initial commit` |
-
 
 ## 📌 Week 3
 ### Ringkasan Eksekutif Week 3
@@ -62,8 +59,6 @@ Pada Week 3, pengerjaan proyek **Smart Lapor** berfokus pada penyelesaian dokume
 | 1 | `<isi-hash-1>` | `docs: update SRS Bab 3-5, ERD, dan revisi Activity Diagram` |
 | 2 | `<isi-hash-2>` | `docs: tambah SRS Bab 6` |
 
----
-
 ## 📌 Week 4
 ### Ringkasan Eksekutif Week 4
 Pada Week 4, pengerjaan proyek **Smart Lapor** terbagi menjadi finalisasi dokumen SRS (v1.0) dan implementasi fondasi awal aplikasi Android (`0235_SmartLapor`):
@@ -75,20 +70,20 @@ Pada Week 4, pengerjaan proyek **Smart Lapor** terbagi menjadi finalisasi dokume
 
 **B. Implementasi Dasar Aplikasi Android (`0235_SmartLapor`)**
 1. **Konfigurasi Proyek & Dependensi (`build.gradle.kts` & `AndroidManifest.xml`):**
-   * Menetapkan target minimum Android 8.0 (API Level 26) sesuai spesifikasi SRS Bab 4.3 dan Bab 5.4.
-   * Menambahkan pustaka Navigation Compose, Lifecycle ViewModel Compose, Retrofit2 & OkHttp Logging Interceptor, DataStore Preferences, serta Coil.
-   * Mengonfigurasi izin akses `INTERNET`, `CAMERA`, dan `usesCleartextTraffic` untuk komunikasi ke server lokal (`10.0.2.2:3000`).
+   - Menetapkan target minimum Android 8.0 (API Level 26) sesuai spesifikasi SRS Bab 4.3 dan Bab 5.4.
+   - Menambahkan pustaka Navigation Compose, Lifecycle ViewModel Compose, Retrofit2 & OkHttp Logging Interceptor, DataStore Preferences, serta Coil.
+   - Mengonfigurasi izin akses `INTERNET`, `CAMERA`, dan `usesCleartextTraffic` untuk komunikasi ke server lokal (`10.0.2.2:3000`).
 2. **Penyusunan Struktur Paket MVVM & Data Model (`data/model/Models.kt`):**
-   * Membangun struktur direktori modular (`data/model`, `data/local`, `data/remote`, `data/repository`, `ui/navigation`, `ui/screens`).
-   * Mendefinisikan *data class* (`User`, `Report`, `ReportResponse`, `Announcement`, dan `AuthResponse`) yang selaras dengan skema 4 entitas pada ERD dan RAT.
+   - Membangun struktur direktori modular (`data/model`, `data/local`, `data/remote`, `data/repository`, `ui/navigation`, `ui/screens`).
+   - Mendefinisikan *data class* (`User`, `Report`, `ReportResponse`, `Announcement`, dan `AuthResponse`) yang selaras dengan skema 4 entitas pada ERD dan RAT.
 3. **Manajemen Sesi JWT & Penyimpanan Berkas Lokal (`data/local`):**
-   * Membuat `TokenManager.kt` berbasis DataStore Preferences untuk menyimpan *Access Token*, *Refresh Token*, dan *Role* pengguna secara aman.
-   * Membuat `LocalEvidenceStorage.kt` untuk memenuhi kebutuhan penyimpanan dan pembacaan ulang berkas foto maupun ringkasan bukti laporan secara lokal (`REQ-REP-07`).
+   - Membuat `TokenManager.kt` berbasis DataStore Preferences untuk menyimpan *Access Token*, *Refresh Token*, dan *Role* pengguna secara aman.
+   - Membuat `LocalEvidenceStorage.kt` untuk memenuhi kebutuhan penyimpanan dan pembacaan ulang berkas foto maupun ringkasan bukti laporan secara lokal (`REQ-REP-07`).
 4. **Lapisan Jaringan REST API & Repository (`data/remote` & `data/repository`):**
-   * Menyiapkan `ApiService.kt` dan `RetrofitClient.kt` lengkap dengan `AuthInterceptor` untuk menyisipkan *header* `Authorization: Bearer <token>` secara otomatis.
-   * Membuat `SmartLaporRepository.kt` sebagai satu pintu akses data bagi ViewModel.
+   - Menyiapkan `ApiService.kt` dan `RetrofitClient.kt` lengkap dengan `AuthInterceptor` untuk menyisipkan *header* `Authorization: Bearer <token>` secara otomatis.
+   - Membuat `SmartLaporRepository.kt` sebagai satu pintu akses data bagi ViewModel.
 5. **Kerangka Navigasi & *Role-Based UI* (`ui/navigation` & `MainActivity.kt`):**
-   * Menyusun `Screen.kt` dan `AppNavGraph.kt` untuk memisahkan alur halaman autentikasi, Beranda Masyarakat, dan Dashboard Admin (Petugas) sesuai kebutuhan `REQ-AUTH-05`.
+   - Menyusun `Screen.kt` dan `AppNavGraph.kt` untuk memisahkan alur halaman autentikasi, Beranda Masyarakat, dan Dashboard Admin (Petugas) sesuai kebutuhan `REQ-AUTH-05`.
 
 ### 📜 Daftar Riwayat Commit (Week 4)
 
@@ -107,25 +102,25 @@ Pada Week 4, pengerjaan proyek **Smart Lapor** terbagi menjadi finalisasi dokume
 Pada Week 5 (`24 Desember 2026`), pengerjaan proyek **Smart Lapor** berfokus pada pembangunan layanan Backend REST API (`0235_API_SmartLapor`), integrasi basis data PostgreSQL, pemodelan entitas, dan sistem autentikasi JWT:
 
 1. **Inisialisasi Proyek Backend & Konfigurasi Lingkungan (`package.json` & `.gitignore`):**
-   * Menginisialisasi proyek Node.js & Express.js pada repositori `0235_API_SmartLapor` serta memasang pustaka utama (`express`, `cors`, `dotenv`, `bcrypt`, `jsonwebtoken`, `sequelize`, `pg`, `pg-hstore`, dan `nodemon`).
-   * Mengonfigurasi `.gitignore` untuk mengamankan kredensial `.env` dan mengecualikan direktori `node_modules/`.
+   - Menginisialisasi proyek Node.js & Express.js pada repositori `0235_API_SmartLapor` serta memasang pustaka utama (`express`, `cors`, `dotenv`, `bcrypt`, `jsonwebtoken`, `sequelize`, `pg`, `pg-hstore`, dan `nodemon`).
+   - Mengonfigurasi `.gitignore` untuk mengamankan kredensial `.env` dan mengecualikan direktori `node_modules/`.
 2. **Koneksi Basis Data PostgreSQL & Server Utama (`config/database.js` & `server.js`):**
-   * Membuat basis data `smart_lapor` pada PostgreSQL lokal dan menghubungkannya ke Express menggunakan Sequelize ORM.
-   * Menyiapkan titik masuk server (`server.js`) serta memverifikasi status koneksi dan sinkronisasi tabel basis data.
+   - Membuat basis data `smart_lapor` pada PostgreSQL lokal dan menghubungkannya ke Express menggunakan Sequelize ORM.
+   - Menyiapkan titik masuk server (`server.js`) serta memverifikasi status koneksi dan sinkronisasi tabel basis data.
 3. **Pemodelan Entitas & Relasi Basis Data (`models/`):**
-   * Mendefinisikan skema model Sequelize beserta relasi antar entitas (*Foreign Key*) dan menjalankan sinkronisasi otomatis (`sequelize.sync`) ke PostgreSQL.
+   - Mendefinisikan skema model Sequelize beserta relasi antar entitas (*Foreign Key*) dan menjalankan sinkronisasi otomatis (`sequelize.sync`) ke PostgreSQL.
 4. **Sistem Autentikasi JWT & Otorisasi RBAC (`middlewares/`, `controllers/`, `routes/`):**
-   * Membuat `authMiddleware.js` untuk verifikasi *Bearer Token* (`verifyToken`) dan pembatasan hak akses khusus admin/petugas (`isAdmin`).
-   * Mengimplementasikan `authController.js` dan `authRoutes.js` untuk *endpoint* `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh-token`, `POST /api/auth/logout`, dan `GET /api/auth/profile`.
+   - Membuat `authMiddleware.js` untuk verifikasi *Bearer Token* (`verifyToken`) dan pembatasan hak akses khusus admin/petugas (`isAdmin`).
+   - Mengimplementasikan `authController.js` dan `authRoutes.js` untuk *endpoint* `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh-token`, `POST /api/auth/logout`, dan `GET /api/auth/profile`.
 5. **Modul CRUDS Laporan (`controllers/reportController.js` & `routes/reportRoutes.js`):**
-   * Membangun *endpoint* `/api/reports` untuk pembuatan laporan oleh masyarakat, riwayat laporan pribadi (`/my`), detail laporan beserta daftar tanggapan, pencarian & filter (`?search=`, `?category=`, `?status=`), pembaruan laporan berstatus `pending`, serta penghapusan data.
+   - Membangun *endpoint* `/api/reports` untuk pembuatan laporan oleh masyarakat, riwayat laporan pribadi (`/my`), detail laporan beserta daftar tanggapan, pencarian & filter (`?search=`, `?category=`, `?status=`), pembaruan laporan berstatus `pending`, serta penghapusan data.
 6. **Modul CRUDS Tanggapan Petugas (`controllers/responseController.js` & `routes/responseRoutes.js`):**
-   * Membangun *endpoint* `/api/responses` khusus Admin untuk mengirim dan memperbarui tanggapan tindak lanjut yang otomatis menyinkronkan perubahan status (`pending`, `in_progress`, `resolved`, `rejected`) pada tabel `reports`.
+   - Membangun *endpoint* `/api/responses` khusus Admin untuk mengirim dan memperbarui tanggapan tindak lanjut yang otomatis menyinkronkan perubahan status (`pending`, `in_progress`, `resolved`, `rejected`) pada tabel `reports`.
 7. **Modul CRUDS Pengumuman & Kelola Pengguna (`announcements` & `users`):**
-   * Mengimplementasikan `announcementController.js` dan `announcementRoutes.js` (`/api/announcements`) untuk publikasi informasi lingkungan oleh Admin.
-   * Mengimplementasikan `userController.js` dan `userRoutes.js` (`/api/users`) untuk manajemen akun pengguna serta pengaturan hak akses peran (*role*).
+   - Mengimplementasikan `announcementController.js` dan `announcementRoutes.js` (`/api/announcements`) untuk publikasi informasi lingkungan oleh Admin.
+   - Mengimplementasikan `userController.js` dan `userRoutes.js` (`/api/users`) untuk manajemen akun pengguna serta pengaturan hak akses peran (*role*).
 8. **Pengujian Fungsional & Keamanan Endpoint API (Postman):**
-   * Melakukan pengujian integrasi seluruh operasi CRUDS, validasi token JWT, serta verifikasi penolakan akses (`403 Forbidden`) pada *endpoint* khusus Admin menggunakan Postman.
+   - Melakukan pengujian integrasi seluruh operasi CRUDS, validasi token JWT, serta verifikasi penolakan akses (`403 Forbidden`) pada *endpoint* khusus Admin menggunakan Postman.
 
 ### 📜 Daftar Riwayat Commit Backend (`0235_API_SmartLapor`) — Week 5 (24 Desember 2026)
 
@@ -139,5 +134,44 @@ Pada Week 5 (`24 Desember 2026`), pengerjaan proyek **Smart Lapor** berfokus pad
 | 6 | `5ab626c` | `feat: tambah middleware verifikasi jwt dan otorisasi role admin` |
 | 7 | `5ab626c` | `feat: buat auth controller untuk register, login, refresh token, dan logout` |
 | 8 | `5ab626c` | `feat: daftarkan endpoint autentikasi pada server express` |
-| 10 | `<isi-hash-10>` | commit readme no 5-8
+| 10 | `<isi-hash-10>` | `docs: update README.md progres Week 5` |
 
+---
+
+## 📌 Week 6
+### Ringkasan Eksekutif Week 6
+Pada Week 6, pengerjaan proyek **Smart Lapor** berfokus pada penerapan sistem desain *Eco-Modern*, pembangunan lapisan ViewModel autentikasi, serta pembuatan seluruh layar pembuka dan autentikasi pada aplikasi Android (`0235_SmartLapor`):
+
+1. **Konfigurasi Resource Dasar Aplikasi (`res/values/`):**
+   - Mengisi `colors.xml`, `themes.xml`, dan `strings.xml` dengan identitas aplikasi, warna *status bar*, serta seluruh label teks antarmuka sesuai spesifikasi dokumen SRS.
+2. **Penerapan Sistem Desain *Eco-Modern* & Komponen UI Bersama (`ui/theme` & `ui/components`):**
+   - Mendefinisikan palet warna *Eco-Modern* (`ForestGreenDark`, `ForestGreenPrimary`, `SageSurface`, `CreamBackground`, serta warna *badge* status laporan) pada `Color.kt` dan mengintegrasikannya ke `Theme.kt`.
+   - Menyusun komponen antarmuka *reusable* pada `CommonComponents.kt` (logo monogram daun *Smart Lapor*, `EcoTextField`, `EcoPrimaryButton`, dan `EcoSearchBar`) serta menambahkan pustaka `material-icons-extended` pada `build.gradle.kts`.
+3. **Implementasi `AuthViewModel` & Validasi Keamanan (`ui/viewmodel/AuthViewModel.kt`):**
+   - Membangun `AuthViewModel` dan `AuthViewModelFactory` berbasis `StateFlow<AuthUiState>` untuk menangani alur *Login*, *Register*, dan *Logout*.
+   - Menerapkan validasi format email serta kebijakan kata sandi minimal 8 karakter kombinasi huruf dan angka sesuai ketentuan SRS Bab 5.3, lengkap dengan penguraian pesan kesalahan dari respons JSON server.
+4. **Pembangunan Layar Pembuka & Autentikasi (`ui/screens/auth/`):**
+   - **`SplashScreen.kt`:** Membuat halaman depan (*cover*) bergradasi hijau hutan dengan logo monogram *Smart Lapor* dan tombol **Mulai** yang tetap diam menunggu interaksi pengguna sebelum berpindah layar.
+   - **`WelcomeScreen.kt`:** Membuat halaman pengantar dengan ilustrasi lanskap vektor (`Canvas`) dan kartu informasi melengkung menuju halaman masuk.
+   - **`LoginScreen.kt`:** Membangun formulir masuk akun yang terhubung dengan `AuthViewModel` serta mengarahkan pengguna secara otomatis sesuai peran akun (*Role-Based UI*: Masyarakat ke Beranda, Admin ke Dashboard).
+   - **`RegisterScreen.kt`:** Membangun formulir pendaftaran akun baru khusus Masyarakat lengkap dengan indikator validasi aturan kata sandi secara langsung dan penyimpanan sesi token JWT otomatis.
+5. **Penyambungan Navigasi & Pengujian Alur Autentikasi (`ui/navigation`):**
+   - Melengkapi daftar rute pada `Screen.kt` dan menginisialisasi `TokenManager`, `LocalEvidenceStorage`, `RetrofitClient`, `SmartLaporRepository`, serta `AuthViewModel` pada `AppNavGraph.kt`.
+   - Menguji alur navigasi pembuka (**Mulai → Lanjutkan → Daftar / Masuk → Logout**) pada emulator Android (*Pixel 3a XL*).
+
+### 📜 Daftar Riwayat Commit Mobile App (`0235_SmartLapor`) — Week 6
+c79a494 (HEAD -> master, origin/master, origin/HEAD) Merge remote-tracking branch 'origin/master'
+0b823cc Add WelcomeScreen composable for welcome screen UI
+7cf8e91 Set statusBarColor and windowBackground in Theme.SmartLapor
+fc7ac78 Update SmartLaporTheme to use custom EcoLightColorScheme
+ecbcc81 Add string resources for auth, navigation, reports, and admin features
+62199e1 Add SplashScreen composable
+23a964a Add Splash, Welcome, EditReport, ReportDetail, and Admin management routes to Screen
+472ae70 Add RegisterScreen composable for user registration
+1a18e84 Add LoginScreen composable for user authentication
+382c768 Add common UI components including logo, buttons, text fields, search bar, status badges, and confirmation dialog
+18c9f1b Replace default colors with forest green and cream theme colors in colors.xml
+fca924e Update theme colors with custom app color palette and status colors
+a74c9ff Add material-icons-extended dependency
+96a77d2 Add AuthViewModel and AuthUiState for authentication handling
+12116fd Update AppNavGraph to set Splash as start destination and integrate Auth screens with AuthViewModel
