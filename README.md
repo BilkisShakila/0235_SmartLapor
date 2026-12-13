@@ -160,18 +160,22 @@ Pada Week 6, pengerjaan proyek **Smart Lapor** berfokus pada penerapan sistem de
    - Menguji alur navigasi pembuka (**Mulai → Lanjutkan → Daftar / Masuk → Logout**) pada emulator Android (*Pixel 3a XL*).
 
 ### 📜 Daftar Riwayat Commit Mobile App (`0235_SmartLapor`) — Week 6
-c79a494 (HEAD -> master, origin/master, origin/HEAD) Merge remote-tracking branch 'origin/master'
-0b823cc Add WelcomeScreen composable for welcome screen UI
-7cf8e91 Set statusBarColor and windowBackground in Theme.SmartLapor
-fc7ac78 Update SmartLaporTheme to use custom EcoLightColorScheme
-ecbcc81 Add string resources for auth, navigation, reports, and admin features
-62199e1 Add SplashScreen composable
-23a964a Add Splash, Welcome, EditReport, ReportDetail, and Admin management routes to Screen
-472ae70 Add RegisterScreen composable for user registration
-1a18e84 Add LoginScreen composable for user authentication
-382c768 Add common UI components including logo, buttons, text fields, search bar, status badges, and confirmation dialog
-18c9f1b Replace default colors with forest green and cream theme colors in colors.xml
-fca924e Update theme colors with custom app color palette and status colors
-a74c9ff Add material-icons-extended dependency
-96a77d2 Add AuthViewModel and AuthUiState for authentication handling
-12116fd Update AppNavGraph to set Splash as start destination and integrate Auth screens with AuthViewModel
+### 📜 Daftar Riwayat Commit Mobile App (`0235_SmartLapor`) — Week 6
+
+| No | Hash Commit | Pesan Commit |
+| :--- | :--- | :--- |
+| 1 | `12116fd` | `Update AppNavGraph to set Splash as start destination and integrate Auth screens with AuthViewModel` |
+| 2 | `96a77d2` | `Add AuthViewModel and AuthUiState for authentication handling` |
+| 3 | `a74c9ff` | `Add material-icons-extended dependency` |
+| 4 | `fca924e` | `Update theme colors with custom app color palette and status colors` |
+| 5 | `18c9f1b` | `Replace default colors with forest green and cream theme colors in colors.xml` |
+| 6 | `382c768` | `Add common UI components including logo, buttons, text fields, search bar, status badges, and confirmation dialog` |
+| 7 | `1a18e84` | `Add LoginScreen composable for user authentication` |
+| 8 | `472ae70` | `Add RegisterScreen composable for user registration` |
+| 9 | `23a964a` | `Add Splash, Welcome, EditReport, ReportDetail, and Admin management routes to Screen` |
+| 10 | `62199e1` | `Add SplashScreen composable` |
+| 11 | `ecbcc81` | `Add string resources for auth, navigation, reports, and admin features` |
+| 12 | `fc7ac78` | `Update SmartLaporTheme to use custom EcoLightColorScheme` |
+| 13 | `7cf8e91` | `Set statusBarColor and windowBackground in Theme.SmartLapor` |
+| 14 | `0b823cc` | `Add WelcomeScreen composable for welcome screen UI` |
+| 15 | `c79a494` | `Merge remote-tracking branch 'origin/master'` |
