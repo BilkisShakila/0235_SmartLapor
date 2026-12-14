@@ -2,83 +2,124 @@ package com.example.smartlapor.data.model
 
 import com.google.gson.annotations.SerializedName
 
-// Wrapper standar respons backend Express: { "success": true, "message": "...", "data": ... }
+// Pembungkus standar respons JSON dari backend Express
 data class ApiResponse<T>(
     val success: Boolean = false,
     val message: String? = null,
     val data: T? = null
 )
 
-// 1. Entitas User
-data class User(
-    @SerializedName(value = "id", alternate = ["user_id"]) val userId: Int = 0,
-    val name: String = "",
-    val email: String = "",
-    val phone: String? = null,
-    val role: String = "user",
-    @SerializedName(value = "createdAt", alternate = ["created_at"]) val createdAt: String? = null
-)
-
-// Ringkasan data Admin yang ikut di dalam daftar tanggapan
-data class AdminSummary(
-    @SerializedName(value = "id", alternate = ["user_id"]) val id: Int = 0,
-    val name: String = "Petugas"
-)
-
-// 2. Entitas Report
-data class Report(
-    @SerializedName(value = "id", alternate = ["report_id"]) val reportId: Int = 0,
-    @SerializedName(value = "user_id", alternate = ["userId"]) val userId: Int = 0,
-    val category: String = "",
-    val title: String = "",
-    val description: String = "",
-    val location: String = "",
-    @SerializedName(value = "image_url", alternate = ["evidence_photo", "evidencePhoto", "photo_url"])
-    val evidencePhoto: String? = null,
-    val status: String = "pending", // "pending", "in_progress", "resolved", "rejected"
-    @SerializedName(value = "createdAt", alternate = ["created_at"]) val createdAt: String? = null,
-    val user: User? = null,
-    val responses: List<ReportResponse>? = null
-)
-
-// 3. Entitas Response (Tanggapan Petugas)
-data class ReportResponse(
-    @SerializedName(value = "id", alternate = ["response_id"]) val responseId: Int = 0,
-    @SerializedName(value = "report_id", alternate = ["reportId"]) val reportId: Int = 0,
-    @SerializedName(value = "admin_id", alternate = ["user_id", "adminId", "userId"]) val userId: Int = 0,
-    @SerializedName(value = "message", alternate = ["content", "response_text"]) val content: String = "",
-    @SerializedName(value = "createdAt", alternate = ["created_at"]) val createdAt: String? = null,
-    val admin: AdminSummary? = null
-)
-
-// 4. Entitas Announcement
-data class Announcement(
-    @SerializedName(value = "id", alternate = ["announcement_id"]) val announcementId: Int = 0,
-    val title: String = "",
-    val content: String = "",
-    @SerializedName("image_url") val imageUrl: String? = null,
-    @SerializedName("is_active") val isActive: Boolean = true,
-    @SerializedName(value = "createdAt", alternate = ["publish_date", "created_at"]) val publishDate: String? = null
-)
-
-// Wrapper Response untuk Login & Register (JWT)
-data class AuthResponse(
-    val message: String,
-    @SerializedName("access_token") val accessToken: String,
-    @SerializedName("refresh_token") val refreshToken: String,
-    val user: User
-)
-
-// Request Body untuk Buat & Edit Laporan (sesuai req.body reportController.js)
-data class ReportRequest(
-    val title: String,
-    val category: String,
-    val description: String,
-    val location: String,
-    @SerializedName("image_url") val imageUrl: String? = null
+data class BaseResponse<T>(
+    val success: Boolean = false,
+    val message: String? = null,
+    val data: T? = null
 )
 
 data class MessageResponse(
     val success: Boolean = false,
-    val message: String? = null
+    val message: String = ""
+)
+
+// Request Auth
+data class LoginRequest(
+    val email: String,
+    val password: String
+)
+
+data class RegisterRequest(
+    val name: String,
+    val email: String,
+    val password: String,
+    val role: String = "user"
+)
+
+data class RefreshTokenRequest(
+    @SerializedName("refresh_token")
+    val refreshToken: String
+)
+
+// Response Auth & Pembungkus "data"
+data class AuthResponse(
+    val message: String? = null,
+    @SerializedName(value = "access_token", alternate = ["accessToken"])
+    val accessToken: String = "",
+    @SerializedName(value = "refresh_token", alternate = ["refreshToken"])
+    val refreshToken: String = "",
+    val user: User = User()
+)
+
+data class LoginData(
+    @SerializedName(value = "accessToken", alternate = ["access_token"])
+    val accessToken: String? = null,
+    @SerializedName(value = "refreshToken", alternate = ["refresh_token"])
+    val refreshToken: String? = null,
+    val user: User? = null
+)
+
+data class RefreshTokenData(
+    @SerializedName(value = "accessToken", alternate = ["access_token"])
+    val accessToken: String? = null
+)
+
+data class User(
+    val id: Int = 0,
+    val name: String = "",
+    val email: String = "",
+    val role: String = "user",
+    @SerializedName("photo_url")
+    val photoUrl: String? = null
+)
+
+// Model Laporan Pengaduan (SRS Bab 3.2 & 3.3)
+data class Report(
+    @SerializedName(value = "id", alternate = ["report_id"])
+    val reportId: Int = 0,
+    @SerializedName("user_id")
+    val userId: Int = 0,
+    val title: String = "",
+    val category: String = "",
+    val location: String = "",
+    val description: String = "",
+    @SerializedName(value = "evidence_photo", alternate = ["photo_url", "image_url"])
+    val evidencePhoto: String? = null,
+    val status: String = "pending",
+    @SerializedName("created_at")
+    val createdAt: String? = null,
+    @SerializedName("updated_at")
+    val updatedAt: String? = null,
+    val user: User? = null,
+    val responses: List<ReportResponse>? = null
+)
+
+data class ReportRequest(
+    val title: String,
+    val category: String,
+    val location: String,
+    val description: String,
+    @SerializedName("image_url")
+    val imageUrl: String? = null
+)
+
+data class ReportResponse(
+    val id: Int = 0,
+    @SerializedName("report_id")
+    val reportId: Int = 0,
+    @SerializedName("admin_id")
+    val adminId: Int = 0,
+    val message: String = "",
+    @SerializedName("created_at")
+    val createdAt: String? = null,
+    val admin: User? = null
+)
+
+// Model Pengumuman Lingkungan (SRS Bab 3.6)
+data class Announcement(
+    val id: Int = 0,
+    val title: String = "",
+    val content: String = "",
+    val category: String? = null,
+    @SerializedName(value = "publish_date", alternate = ["created_at"])
+    val publishDate: String? = null,
+    @SerializedName("is_active")
+    val isActive: Boolean = true
 )
