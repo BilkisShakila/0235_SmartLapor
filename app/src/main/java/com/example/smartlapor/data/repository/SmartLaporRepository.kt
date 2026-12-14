@@ -6,6 +6,8 @@ import com.example.smartlapor.data.local.TokenManager
 import com.example.smartlapor.data.model.*
 import com.example.smartlapor.data.remote.ApiService
 import kotlinx.coroutines.flow.firstOrNull
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Response
 import java.io.File
 
@@ -16,25 +18,68 @@ class SmartLaporRepository(
 ) {
     // --- Autentikasi & Profil ---
     suspend fun login(email: String, password: String): Response<AuthResponse> {
-        val response = apiService.login(mapOf("email" to email, "password" to password))
-        if (response.isSuccessful) {
-            response.body()?.let { auth ->
-                tokenManager.saveSession(auth.accessToken, auth.refreshToken, auth.user.role)
+        val response = apiService.login(
+            mapOf(
+                "email" to email.trim(),
+                "password" to password
+            )
+        )
+
+        return if (response.isSuccessful) {
+            val apiBody = response.body()
+            val loginData = apiBody?.data
+            val user = loginData?.user
+            val access = loginData?.accessToken
+            val refresh = loginData?.refreshToken ?: ""
+
+            if (apiBody?.success == true && user != null && !access.isNullOrBlank()) {
+                tokenManager.saveSession(access, refresh, user.role)
+                Response.success(
+                    AuthResponse(
+                        message = apiBody.message ?: "Login berhasil.",
+                        accessToken = access,
+                        refreshToken = refresh,
+                        user = user
+                    )
+                )
+            } else {
+                val errJson = """{"message":"${apiBody?.message ?: "Data sesi tidak valid."}"}"""
+                Response.error(
+                    400,
+                    errJson.toResponseBody("application/json".toMediaTypeOrNull())
+                )
             }
+        } else {
+            val rawError = response.errorBody()?.string()
+                ?: """{"message":"Email atau password salah."}"""
+            Response.error(
+                response.code(),
+                rawError.toResponseBody("application/json".toMediaTypeOrNull())
+            )
         }
-        return response
     }
 
     suspend fun register(name: String, email: String, password: String): Response<AuthResponse> {
         val response = apiService.register(
-            mapOf("name" to name, "email" to email, "password" to password)
+            mapOf(
+                "name" to name.trim(),
+                "email" to email.trim(),
+                "password" to password
+            )
         )
-        if (response.isSuccessful) {
-            response.body()?.let { auth ->
-                tokenManager.saveSession(auth.accessToken, auth.refreshToken, auth.user.role)
-            }
+
+        return if (response.isSuccessful && response.body()?.success == true) {
+            // Backend /register hanya mengembalikan data user tanpa token,
+            // jadi langsung lanjutkan auto-login agar sesi JWT tersimpan
+            login(email, password)
+        } else {
+            val rawError = response.errorBody()?.string()
+                ?: """{"message":"Registrasi gagal. Email mungkin sudah terdaftar."}"""
+            Response.error(
+                if (response.code() >= 400) response.code() else 400,
+                rawError.toResponseBody("application/json".toMediaTypeOrNull())
+            )
         }
-        return response
     }
 
     suspend fun getProfile(): Response<ApiResponse<User>> = apiService.getProfile()
