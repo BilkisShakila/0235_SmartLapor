@@ -7,10 +7,13 @@ import retrofit2.http.*
 interface ApiService {
     // 1. Autentikasi & Profil
     @POST("api/auth/register")
-    suspend fun register(@Body body: Map<String, String>): Response<AuthResponse>
+    suspend fun register(@Body body: Map<String, String>): Response<ApiResponse<User>>
 
     @POST("api/auth/login")
-    suspend fun login(@Body body: Map<String, String>): Response<AuthResponse>
+    suspend fun login(@Body body: Map<String, String>): Response<ApiResponse<LoginData>>
+
+    @POST("api/auth/refresh-token")
+    suspend fun refreshToken(@Body body: Map<String, String>): Response<ApiResponse<RefreshTokenData>>
 
     @POST("api/auth/logout")
     suspend fun logout(): Response<MessageResponse>
