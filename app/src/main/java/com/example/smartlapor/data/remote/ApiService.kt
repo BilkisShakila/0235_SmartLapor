@@ -5,22 +5,52 @@ import retrofit2.Response
 import retrofit2.http.*
 
 interface ApiService {
-    // Autentikasi (Bab 3.1)
+    // 1. Autentikasi & Profil
     @POST("api/auth/register")
     suspend fun register(@Body body: Map<String, String>): Response<AuthResponse>
 
     @POST("api/auth/login")
     suspend fun login(@Body body: Map<String, String>): Response<AuthResponse>
 
-    // Laporan Pengaduan (Bab 3.2)
+    @POST("api/auth/logout")
+    suspend fun logout(): Response<MessageResponse>
+
+    @GET("api/auth/profile")
+    suspend fun getProfile(): Response<ApiResponse<User>>
+
+    // 2. Laporan Pengaduan - CRUDS
     @GET("api/reports")
-    suspend fun getReports(@Query("search") search: String? = null): Response<List<Report>>
+    suspend fun getReports(
+        @Query("search") search: String? = null,
+        @Query("category") category: String? = null,
+        @Query("status") status: String? = null
+    ): Response<ApiResponse<List<Report>>>
 
-    // Tanggapan Petugas (Bab 3.3)
-    @GET("api/reports/{id}/responses")
-    suspend fun getReportResponses(@Path("id") reportId: Int): Response<List<ReportResponse>>
+    @GET("api/reports/my")
+    suspend fun getMyReports(
+        @Query("search") search: String? = null,
+        @Query("status") status: String? = null
+    ): Response<ApiResponse<List<Report>>>
 
-    // Pengumuman Lingkungan (Bab 3.6)
+    @GET("api/reports/{id}")
+    suspend fun getReportDetail(@Path("id") reportId: Int): Response<ApiResponse<Report>>
+
+    @POST("api/reports")
+    suspend fun createReport(@Body body: ReportRequest): Response<ApiResponse<Report>>
+
+    @PUT("api/reports/{id}")
+    suspend fun updateReport(
+        @Path("id") reportId: Int,
+        @Body body: ReportRequest
+    ): Response<ApiResponse<Report>>
+
+    @DELETE("api/reports/{id}")
+    suspend fun deleteReport(@Path("id") reportId: Int): Response<MessageResponse>
+
+    // 3. Pengumuman Lingkungan
     @GET("api/announcements")
-    suspend fun getAnnouncements(@Query("search") search: String? = null): Response<List<Announcement>>
+    suspend fun getAnnouncements(
+        @Query("search") search: String? = null,
+        @Query("is_active") isActive: Boolean? = true
+    ): Response<ApiResponse<List<Announcement>>>
 }
