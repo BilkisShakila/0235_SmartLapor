@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.smartlapor.R
@@ -32,20 +31,22 @@ fun SplashScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(brush = backgroundGradient)
-            .padding(horizontal = 28.dp, vertical = 40.dp)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(horizontal = 28.dp, vertical = 32.dp)
     ) {
-        // Bagian Tengah: Logo Monogram "S" Daun + Nama & Deskripsi Aplikasi
+        // Bagian Tengah: Fokus Logo Monogram & Nama Aplikasi saja
         Column(
             modifier = Modifier.align(Alignment.Center),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             SmartLaporMonogramLogo(
-                size = 96.dp,
+                size = 112.dp,
                 circleColor = PureWhite.copy(alpha = 0.14f),
                 strokeColor = PureWhite
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             Text(
                 text = stringResource(id = R.string.app_name),
@@ -54,29 +55,9 @@ fun SplashScreen(
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.5.sp
             )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Text(
-                text = stringResource(id = R.string.app_tagline),
-                color = PureWhite.copy(alpha = 0.92f),
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Medium,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = stringResource(id = R.string.app_subtagline),
-                color = SageSurface.copy(alpha = 0.8f),
-                fontSize = 13.sp,
-                lineHeight = 19.sp,
-                textAlign = TextAlign.Center
-            )
         }
 
-        // Bagian Bawah: Tombol Mulai (Layar tidak akan pindah sebelum tombol ini diklik)
+        // Bagian Bawah: Tombol Mulai (diam menunggu klik, aman dari bar navigasi HP)
         Button(
             onClick = onStartClick,
             shape = CircleShape,
