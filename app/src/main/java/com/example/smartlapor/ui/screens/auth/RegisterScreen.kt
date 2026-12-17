@@ -19,9 +19,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -53,6 +53,15 @@ fun RegisterScreen(
             password.any { it.isLetter() } &&
             password.any { it.isDigit() }
 
+    val errorText = when {
+        !uiState.errorMessage.isNullOrBlank() -> uiState.errorMessage
+        uiState.errorMessageRes != null && uiState.errorArg != null ->
+            stringResource(uiState.errorMessageRes!!, uiState.errorArg!!)
+        uiState.errorMessageRes != null ->
+            stringResource(uiState.errorMessageRes!!)
+        else -> null
+    }
+
     LaunchedEffect(uiState.isSuccess) {
         if (uiState.isSuccess) {
             authViewModel.resetState()
@@ -63,7 +72,7 @@ fun RegisterScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0A2215))
+            .background(ForestGreenDark)
     ) {
         // 1. Latar Penuh Wallpaper Ilustrasi Lingkungan
         Image(
@@ -80,10 +89,10 @@ fun RegisterScreen(
                 .background(
                     brush = Brush.verticalGradient(
                         colorStops = arrayOf(
-                            0.0f to Color(0xFF0B2316).copy(alpha = 0.40f),
-                            0.38f to Color(0xFF0A2215).copy(alpha = 0.58f),
-                            0.68f to Color(0xFF092114).copy(alpha = 0.94f),
-                            1.0f to Color(0xFF081D12)
+                            0.0f to ForestGreenDark.copy(alpha = 0.40f),
+                            0.38f to ForestGreenDark.copy(alpha = 0.58f),
+                            0.68f to ForestGreenDark.copy(alpha = 0.94f),
+                            1.0f to ForestGreenDark
                         )
                     )
                 )
@@ -99,7 +108,7 @@ fun RegisterScreen(
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Kembali",
+                contentDescription = stringResource(R.string.cd_back),
                 tint = PureWhite
             )
         }
@@ -128,7 +137,7 @@ fun RegisterScreen(
 
             // Kartu Melayang (Floating Card)
             Surface(
-                color = Color(0xFFFAFBF9),
+                color = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(24.dp),
                 shadowElevation = 10.dp,
                 modifier = Modifier.fillMaxWidth()
@@ -140,7 +149,7 @@ fun RegisterScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Daftar Akun",
+                        text = stringResource(R.string.register_title),
                         color = ForestGreenDark,
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold
@@ -149,17 +158,17 @@ fun RegisterScreen(
                     Spacer(modifier = Modifier.height(20.dp))
 
                     // Pesan Error (jika validasi / server gagal)
-                    if (!uiState.errorMessage.isNullOrBlank()) {
+                    if (!errorText.isNullOrBlank()) {
                         Surface(
-                            color = Color(0xFFFDECEC),
+                            color = StatusRejectedBg,
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 14.dp)
                         ) {
                             Text(
-                                text = uiState.errorMessage ?: "",
-                                color = Color(0xFFB42318),
+                                text = errorText,
+                                color = StatusRejectedText,
                                 fontSize = 12.sp,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
                             )
@@ -171,9 +180,9 @@ fun RegisterScreen(
                         value = fullName,
                         onValueChange = {
                             fullName = it
-                            if (uiState.errorMessage != null) authViewModel.clearError()
+                            if (errorText != null) authViewModel.clearError()
                         },
-                        placeholder = "Nama Lengkap",
+                        placeholder = stringResource(R.string.label_full_name),
                         leadingIcon = Icons.Outlined.Person,
                         keyboardType = KeyboardType.Text,
                         imeAction = ImeAction.Next
@@ -186,9 +195,9 @@ fun RegisterScreen(
                         value = email,
                         onValueChange = {
                             email = it
-                            if (uiState.errorMessage != null) authViewModel.clearError()
+                            if (errorText != null) authViewModel.clearError()
                         },
-                        placeholder = "Alamat Email",
+                        placeholder = stringResource(R.string.label_email),
                         leadingIcon = Icons.Outlined.Email,
                         keyboardType = KeyboardType.Email,
                         imeAction = ImeAction.Next
@@ -201,9 +210,9 @@ fun RegisterScreen(
                         value = password,
                         onValueChange = {
                             password = it
-                            if (uiState.errorMessage != null) authViewModel.clearError()
+                            if (errorText != null) authViewModel.clearError()
                         },
-                        placeholder = "Kata Sandi",
+                        placeholder = stringResource(R.string.label_password),
                         leadingIcon = Icons.Outlined.Lock,
                         keyboardType = KeyboardType.Password,
                         imeAction = ImeAction.Done,
@@ -220,7 +229,7 @@ fun RegisterScreen(
                                     } else {
                                         Icons.Outlined.Visibility
                                     },
-                                    contentDescription = "Tampilkan kata sandi",
+                                    contentDescription = stringResource(R.string.cd_toggle_password),
                                     tint = TextSecondary,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -233,9 +242,9 @@ fun RegisterScreen(
                     // Indikator Aturan Password SRS
                     Text(
                         text = if (isPasswordValid) {
-                            "✓ Kata sandi memenuhi syarat keamanan"
+                            stringResource(R.string.hint_password_valid)
                         } else {
-                            "Minimal 8 karakter kombinasi huruf & angka"
+                            stringResource(R.string.hint_password_rule)
                         },
                         color = if (isPasswordValid) ForestGreenPrimary else TextSecondary,
                         fontSize = 11.sp,
@@ -273,7 +282,7 @@ fun RegisterScreen(
                             )
                         } else {
                             Text(
-                                text = "Daftar",
+                                text = stringResource(R.string.btn_register),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -290,12 +299,12 @@ fun RegisterScreen(
                 horizontalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = "Sudah punya akun? ",
+                    text = stringResource(R.string.prompt_have_account_prefix),
                     color = PureWhite.copy(alpha = 0.85f),
                     fontSize = 13.sp
                 )
                 Text(
-                    text = "Masuk",
+                    text = stringResource(R.string.btn_login),
                     color = PureWhite,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
