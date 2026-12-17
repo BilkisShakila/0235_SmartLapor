@@ -85,4 +85,40 @@
     <string name="dialog_logout_msg">Apakah Anda yakin ingin keluar dari akun Smart Lapor?</string>
     <string name="dialog_delete_title">Konfirmasi Hapus</string>
     <string name="dialog_delete_msg">Data yang dihapus tidak dapat dikembalikan. Lanjutkan?</string>
+
+    <!-- Tambahan untuk ReportHistoryScreen -->
+    <string name="history_title">Riwayat Laporan</string>
+    <string name="history_subtitle">Pantau status pengaduan yang telah kamu kirim</string>
+    <string name="history_refresh_desc">Muat ulang</string>
+    <string name="history_empty_title">Belum ada riwayat laporan</string>
+    <string name="history_empty_subtitle">Laporan yang kamu kirim akan muncul di sini.</string>
+    <string name="history_retry">Coba Lagi</string>
+    <string name="history_error_default">Terjadi kesalahan</string>
+
+    <!-- Tambahan untuk ReportDetailScreen -->
+    <string name="cd_back">Kembali</string>
+    <string name="cd_evidence_photo">Foto bukti laporan</string>
+    <string name="cd_location">Lokasi kejadian</string>
+    <string name="label_report_date">Tanggal Laporan</string>
+    <string name="label_description_section">Deskripsi Masalah</string>
+    <string name="report_not_found">Data laporan tidak ditemukan.</string>
+    <string name="label_admin_fallback">Petugas Admin</string>
+    <string name="label_receipt_saved">Bukti Tersimpan</string>
+
+    <!-- Tambahan untuk AnnouncementsScreen -->
+    <string name="announcements_title">Info Lingkungan</string>
+    <string name="announcements_subtitle">Pengumuman resmi terbaru dari petugas</string>
+    <string name="announcements_search_hint">Cari pengumuman...</string>
+    <string name="announcements_empty_title">Belum ada pengumuman</string>
+    <string name="announcements_empty_subtitle">Pengumuman terbaru dari petugas akan muncul di sini.</string>
+
+    <!-- Tambahan untuk ProfileScreen -->
+    <string name="profile_subtitle">Informasi akun dan bukti lokal perangkat</string>
+    <string name="profile_role_user">Masyarakat</string>
+    <string name="profile_role_admin">Petugas Admin</string>
+    <string name="profile_local_files_title">Bukti &amp; Tanda Terima Lokal</string>
+    <string name="profile_local_files_empty">Belum ada file bukti atau tanda terima yang tersimpan di perangkat.</string>
+    <string name="profile_user_fallback">Pengguna Smart Lapor</string>
+    <string name="btn_confirm_logout">Ya, Keluar</string>
+
 </resources>
