@@ -138,4 +138,68 @@
     <string name="nav_history">Riwayat</string>
     <string name="nav_info">Info</string>
 
+    <!-- Tambahan untuk CreateReportScreen -->
+    <string name="create_report_cd_preview">Pratinjau foto bukti</string>
+    <string name="create_report_change_photo">Ganti Foto</string>
+    <string name="create_report_add_photo">Tambah Foto Bukti</string>
+    <string name="create_report_pick_gallery_hint">Ketuk untuk memilih gambar dari galeri</string>
+    <string name="create_report_cd_select_category">Pilih kategori</string>
+    <string name="create_report_placeholder_category">Kategori</string>
+    <string name="create_report_placeholder_location">Lokasi</string>
+    <string name="create_report_placeholder_desc">Deskripsi</string>
+
+    <!-- Tambahan untuk AuthViewModel  -->
+    <string name="error_auth_login_empty">Email dan kata sandi wajib diisi</string>
+    <string name="error_auth_email_invalid">Format alamat email tidak valid</string>
+    <string name="error_auth_login_failed">Email atau kata sandi salah</string>
+    <string name="error_auth_register_empty">Nama, email, dan kata sandi wajib diisi</string>
+    <string name="error_auth_password_rule">Kata sandi minimal 8 karakter dengan kombinasi huruf dan angka</string>
+    <string name="error_auth_register_failed">Email sudah terdaftar atau data tidak valid</string>
+    <string name="error_network_connection">Gagal terhubung ke server. Pastikan backend berjalan dan internet aktif.</string>
+    <string name="error_unknown">Tidak diketahui</string>
+    <string name="error_generic_with_reason">Terjadi kesalahan: %1$s</string>
+
+    <!-- Tambahan untuk ReportViewModel (Bebas Hardcode) -->
+    <string name="error_load_reports">Gagal memuat daftar laporan</string>
+    <string name="error_connect_server">Tidak dapat terhubung ke server: %1$s</string>
+    <string name="error_check_backend">Cek koneksi backend</string>
+    <string name="error_search_reports">Gagal mencari laporan</string>
+    <string name="error_connection_issue">Koneksi bermasalah: %1$s</string>
+    <string name="error_load_my_reports">Gagal memuat riwayat laporan</string>
+    <string name="error_load_report_detail">Gagal memuat detail laporan</string>
+    <string name="error_create_report_empty">Semua kolom wajib diisi sebelum mengirim laporan.</string>
+    <string name="error_create_report_failed">Gagal mengirim laporan</string>
+    <string name="error_update_report_empty">Semua kolom laporan tidak boleh kosong.</string>
+    <string name="error_update_report_failed">Gagal memperbarui laporan</string>
+    <string name="error_delete_report_failed">Gagal menghapus laporan</string>
+    <string name="error_load_announcements">Gagal memuat pengumuman</string>
+
+    <string name="success_report_created">Laporan berhasil dikirim dan bukti tersimpan di perangkat.</string>
+    <string name="success_report_updated">Perubahan laporan berhasil disimpan.</string>
+    <string name="success_report_deleted">Laporan berhasil dihapus.</string>
+    <string name="success_receipt_saved">Bukti laporan disimpan di: %1$s</string>
+
+    <!-- Tambahan untuk WelcomeScreen  -->
+    <string name="welcome_cd_illustration">Ilustrasi lingkungan Smart Lapor</string>
+    <string name="welcome_headline">Selamat Datang di\nSmart Lapor</string>
+    <string name="welcome_body">Laporkan jalan rusak, tumpukan sampah, hingga saluran tersumbat di sekitar Anda dengan mudah. Pantau tindak lanjut petugas secara transparan demi lingkungan yang bersih dan aman.</string>
+    <string name="welcome_btn_get_started">Get Started</string>
+
+    <!-- Tambahan untuk RegisterScreen & LoginScreen  -->
+    <string name="cd_toggle_password">Tampilkan kata sandi</string>
+    <string name="hint_password_valid">✓ Kata sandi memenuhi syarat keamanan</string>
+    <string name="prompt_have_account_prefix">Sudah punya akun? </string>
+
+    <!-- Tambahan untuk LoginScreen  -->
+    <string name="prompt_no_account_prefix">Belum punya akun? </string>
+
+    <!-- Tambahan sementara untuk TempRoleLandingScreen (Bebas Hardcode) -->
+    <string name="temp_admin_title">Dashboard Admin (Petugas)</string>
+    <string name="temp_admin_subtitle">Login berhasil! Sesi JWT tersimpan sebagai Admin.</string>
+
+    <!-- Tambahan untuk CommonComponents (Bebas Hardcode) -->
+    <string name="btn_hide_password">Tutup</string>
+    <string name="btn_show_password">Lihat</string>
+    <string name="cd_search">Cari</string>
+    <string name="btn_confirm_default">Ya, Lanjutkan</string>
 </resources>
