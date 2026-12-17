@@ -29,7 +29,6 @@ Pada Week 1, pengerjaan proyek **Smart Lapor** berfokus pada perancangan konsep 
 3. **Konvensi Dokumen (*1.2 Document Conventions*):** Penetapan aturan penomoran hierarkis, kode identifikasi kebutuhan (`REQ-FUN` dan `REQ-NF`), serta standar format penulisan istilah teknis.
 4. **Target Pembaca (*1.3 Intended Audience and Reading Suggestions*):** Pemetaan sasaran pembaca dokumen (Dosen Pengampu, Asisten Praktikum, dan Pengembang Aplikasi) beserta panduan urutan pembacaan.
 
-
 ## 📌 Week 2
 ### Ringkasan Eksekutif Week 2
 Pada Week 2, pengerjaan proyek **Smart Lapor** berfokus pada penyelesaian dokumen SRS Bab 1 (*Introduction*) serta penyelarasan ruang lingkup fitur dengan persyaratan proyek akhir:
@@ -86,9 +85,7 @@ Pada Week 4, pengerjaan proyek **Smart Lapor** terbagi menjadi finalisasi dokume
    - Menyusun `Screen.kt` dan `AppNavGraph.kt` untuk memisahkan alur halaman autentikasi, Beranda Masyarakat, dan Dashboard Admin (Petugas) sesuai kebutuhan `REQ-AUTH-05`.
 
 ### 📜 Daftar Riwayat Commit (Week 4)
-
 | No | Hash Commit | Pesan Commit |
-| :--- | :--- | :--- |
 | 1 | `<isi-hash-1>` | `docs: finalisasi SRS v1.0, pemisahan diagram CRUD, dan revisi ERD/RAT 4 entitas` |
 | 2 | `<isi-hash-2>` | `chore: konfigurasi dependencies dan permissions pada build.gradle.kts dan AndroidManifest` |
 | 3 | `<isi-hash-3>` | `feat: tambah struktur paket MVVM dan data model 4 entitas` |
@@ -97,7 +94,6 @@ Pada Week 4, pengerjaan proyek **Smart Lapor** terbagi menjadi finalisasi dokume
 | 6 | `<isi-hash-6>` | `feat: bangun kerangka navigasi dan Role-Based UI pada AppNavGraph` |
 
 ## 📌 Week 5
-
 ### Ringkasan Eksekutif Week 5 (24 Desember 2026)
 Pada Week 5 (`24 Desember 2026`), pengerjaan proyek **Smart Lapor** berfokus pada pembangunan layanan Backend REST API (`0235_API_SmartLapor`), integrasi basis data PostgreSQL, pemodelan entitas, dan sistem autentikasi JWT:
 
@@ -123,9 +119,7 @@ Pada Week 5 (`24 Desember 2026`), pengerjaan proyek **Smart Lapor** berfokus pad
    - Melakukan pengujian integrasi seluruh operasi CRUDS, validasi token JWT, serta verifikasi penolakan akses (`403 Forbidden`) pada *endpoint* khusus Admin menggunakan Postman.
 
 ### 📜 Daftar Riwayat Commit Backend (`0235_API_SmartLapor`) — Week 5 (24 Desember 2026)
-
 | No | Hash Commit | Pesan Commit |
-| :--- | :--- | :--- |
 | 1 | `5ab626c` | `chore: initial setup project backend express` |
 | 2 | `5ab626c` | `feat: setup konfigurasi koneksi database postgresql dengan sequelize` |
 | 3 | `5ab626c` | `feat: setup server express dan verifikasi koneksi database` |
@@ -158,12 +152,24 @@ Pada Week 6, pengerjaan proyek **Smart Lapor** berfokus pada penerapan sistem de
 5. **Penyambungan Navigasi & Pengujian Alur Autentikasi (`ui/navigation`):**
    - Melengkapi daftar rute pada `Screen.kt` dan menginisialisasi `TokenManager`, `LocalEvidenceStorage`, `RetrofitClient`, `SmartLaporRepository`, serta `AuthViewModel` pada `AppNavGraph.kt`.
    - Menguji alur navigasi pembuka (**Mulai → Lanjutkan → Daftar / Masuk → Logout**) pada emulator Android (*Pixel 3a XL*).
+6. **Konfigurasi Izin Jaringan & Penyelesaian Masalah Kompilasi (`AndroidManifest.xml`):**
+  - Menambahkan atribut `android:usesCleartextTraffic="true"` pada tag `<application>` di `AndroidManifest.xml` agar emulator Android dapat berkomunikasi dengan server API lokal (`http://10.0.2.2:3000/`) melalui protokol HTTP tanpa terblokir sistem keamanan Android.
+  - Melakukan pembersihan *cache build* (*Clean & Assemble Project*) untuk memastikan konfigurasi `MainActivity` dan manifest terbaca dengan benar saat kompilasi.
+7. **Penyelarasan Model Data & Repositori dengan Struktur Respons Backend (`data/model/`, `data/remote/`, & `data/repository/`):**
+  - Menambahkan *data class* `LoginData` dan `RefreshTokenData` pada `Models.kt` serta menyesuaikan tipe kembalian endpoint autentikasi di `ApiService.kt` agar cocok dengan pembungkus JSON `{ success, message, data }` dari server Express.
+  - Memperbarui fungsi `login` dan `register` pada `SmartLaporRepository.kt` untuk mengurai objek `data` secara aman serta menjalankan *auto-login* setelah proses registrasi berhasil agar token JWT langsung tersimpan di `TokenManager`.
+8. **Implementasi `ReportViewModel` & Manajemen State Laporan (`ui/viewmodel/ReportViewModel.kt`):**
+  - Membangun `ReportViewModel` dan `ReportViewModelFactory` berbasis `StateFlow<ReportUiState>` untuk mengelola pengambilan daftar laporan terkini, pengumuman lingkungan, pencarian kata kunci, filter kategori, serta pembuatan pengaduan baru.
+  - Menghubungkan fitur penyimpanan foto bukti dan pembuatan bukti tanda terima laporan `.txt` secara lokal melalui `LocalEvidenceStorage`.
+9. **Pembangunan Antarmuka Beranda & Buat Laporan Masyarakat (`ui/screens/user/`):**
+  - **`UserHomeScreen.kt`:** Membuat halaman beranda Masyarakat yang menampilkan sapaan pengguna aktif, kartu *hero* pengumuman lingkungan, bilah pencarian *pill*, *chip* filter kategori horizontal, daftar kartu laporan terkini beserta pratinjau foto bukti, tombol aksi mengambang **`+ Lapor`**, serta bilah navigasi bawah 4 tab (`UserBottomNavBar`).
+  - **`CreateReportScreen.kt`:** Membuat formulir pembuatan laporan pengaduan baru yang dilengkapi pemilih foto dari galeri perangkat (`ActivityResultContracts.GetContent`), pilihan kategori, input lokasi kejadian, dan deskripsi masalah.
+10. **Penyambungan Rute Masyarakat & Pengujian End-to-End (`ui/navigation/AppNavGraph.kt`):**
+  - Mendaftarkan `ReportViewModel`, `UserHomeScreen`, `CreateReportScreen`, serta rute navigasi bawah (*Riwayat*, *Info*, *Profil*) pada `AppNavGraph.kt`.
+  - Menguji alur lengkap **Registrasi & Login Masyarakat → Beranda → Buat Laporan Baru** pada emulator Android (*Pixel 3a XL*) hingga berhasil terhubung dengan database PostgreSQL.
 
 ### 📜 Daftar Riwayat Commit Mobile App (`0235_SmartLapor`) — Week 6
-### 📜 Daftar Riwayat Commit Mobile App (`0235_SmartLapor`) — Week 6
-
 | No | Hash Commit | Pesan Commit |
-| :--- | :--- | :--- |
 | 1 | `12116fd` | `Update AppNavGraph to set Splash as start destination and integrate Auth screens with AuthViewModel` |
 | 2 | `96a77d2` | `Add AuthViewModel and AuthUiState for authentication handling` |
 | 3 | `a74c9ff` | `Add material-icons-extended dependency` |
@@ -179,3 +185,13 @@ Pada Week 6, pengerjaan proyek **Smart Lapor** berfokus pada penerapan sistem de
 | 13 | `7cf8e91` | `Set statusBarColor and windowBackground in Theme.SmartLapor` |
 | 14 | `0b823cc` | `Add WelcomeScreen composable for welcome screen UI` |
 | 15 | `c79a494` | `Merge remote-tracking branch 'origin/master'` |
+| 16 | `2b1d29d` | `Update login and register in SmartLaporRepository` |
+| 17 | `3890ef6` | `Update data models for auth, report, and announcement` |
+| 18 | `3e4616a` | `Add refreshToken endpoint and update auth response types in ApiService` |
+| 19 | `fe66ba8` | `Add usesCleartextTraffic to AndroidManifest` |
+| 20 | `497b0d1` | `Add UserHomeScreen composable for user home screen` |
+| 21 | `82faca5` | `Add profile, report, announcement, and local storage methods to SmartLaporRepository` |
+| 22 | `e640869` | `Add ReportViewModel and ReportUiState for report management` |
+| 23 | `8120bcb` | `Add ApiResponse, AdminSummary, and ReportRequest models and update existing data classes` |
+| 24 | `2630596` | `Add CreateReportScreen composable for report submission` |
+| 25 | `556fbe4` | `Integrate UserHomeScreen, CreateReportScreen, and user navigation routes in AppNavGraph` |
