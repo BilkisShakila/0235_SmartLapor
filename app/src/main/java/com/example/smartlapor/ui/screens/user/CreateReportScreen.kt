@@ -24,16 +24,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.smartlapor.R
 import com.example.smartlapor.ui.theme.*
 import com.example.smartlapor.ui.viewmodel.ReportViewModel
 import kotlinx.coroutines.Dispatchers
@@ -59,7 +60,6 @@ fun CreateReportScreen(
     var selectedPhotoUri by remember { mutableStateOf<Uri?>(null) }
     var categoryDropdownExpanded by remember { mutableStateOf(false) }
 
-    // Pemilih Foto dari Galeri Perangkat
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
@@ -68,7 +68,6 @@ fun CreateReportScreen(
         }
     }
 
-    // Muat pratinjau bitmap foto secara aman di background thread
     val previewBitmap by produceState<ImageBitmap?>(initialValue = null, key1 = selectedPhotoUri) {
         value = withContext(Dispatchers.IO) {
             selectedPhotoUri?.let { uri ->
@@ -102,13 +101,13 @@ fun CreateReportScreen(
                     }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Kembali",
+                            contentDescription = stringResource(R.string.cd_back),
                             tint = PureWhite
                         )
                     }
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Buat Laporan",
+                        text = stringResource(R.string.nav_create_report),
                         color = PureWhite,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
@@ -150,7 +149,7 @@ fun CreateReportScreen(
                 if (previewBitmap != null) {
                     Image(
                         bitmap = previewBitmap!!,
-                        contentDescription = "Pratinjau foto bukti",
+                        contentDescription = stringResource(R.string.create_report_cd_preview),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
                     )
@@ -162,7 +161,7 @@ fun CreateReportScreen(
                             .padding(10.dp)
                     ) {
                         Text(
-                            text = "Ganti Foto",
+                            text = stringResource(R.string.create_report_change_photo),
                             color = PureWhite,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -173,20 +172,20 @@ fun CreateReportScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(
                             imageVector = Icons.Outlined.CameraAlt,
-                            contentDescription = "Tambah Foto Bukti",
+                            contentDescription = stringResource(R.string.create_report_add_photo),
                             tint = ForestGreenDark,
                             modifier = Modifier.size(34.dp)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Tambah Foto Bukti",
+                            text = stringResource(R.string.create_report_add_photo),
                             color = ForestGreenDark,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Ketuk untuk memilih gambar dari galeri",
+                            text = stringResource(R.string.create_report_pick_gallery_hint),
                             color = TextSecondary,
                             fontSize = 11.sp
                         )
@@ -221,7 +220,7 @@ fun CreateReportScreen(
                     title = it
                     if (uiState.errorMessage != null) reportViewModel.clearMessages()
                 },
-                placeholder = "Judul Laporan"
+                placeholder = stringResource(R.string.label_report_title)
             )
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -234,19 +233,23 @@ fun CreateReportScreen(
                     readOnly = true,
                     enabled = false,
                     placeholder = {
-                        Text(text = "Kategori", color = TextSecondary, fontSize = 14.sp)
+                        Text(
+                            text = stringResource(R.string.create_report_placeholder_category),
+                            color = TextSecondary,
+                            fontSize = 14.sp
+                        )
                     },
                     trailingIcon = {
                         Icon(
                             imageVector = Icons.Default.KeyboardArrowDown,
-                            contentDescription = "Pilih kategori",
+                            contentDescription = stringResource(R.string.create_report_cd_select_category),
                             tint = TextSecondary
                         )
                     },
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         disabledContainerColor = PureWhite,
-                        disabledBorderColor = Color(0xFFD5DDD6),
+                        disabledBorderColor = MaterialTheme.colorScheme.outlineVariant,
                         disabledTextColor = TextPrimary,
                         disabledPlaceholderColor = TextSecondary
                     ),
@@ -288,7 +291,7 @@ fun CreateReportScreen(
                     location = it
                     if (uiState.errorMessage != null) reportViewModel.clearMessages()
                 },
-                placeholder = "Lokasi",
+                placeholder = stringResource(R.string.create_report_placeholder_location),
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Outlined.LocationOn,
@@ -308,7 +311,7 @@ fun CreateReportScreen(
                     description = it
                     if (uiState.errorMessage != null) reportViewModel.clearMessages()
                 },
-                placeholder = "Deskripsi",
+                placeholder = stringResource(R.string.create_report_placeholder_desc),
                 singleLine = false,
                 minLines = 4
             )
@@ -345,7 +348,7 @@ fun CreateReportScreen(
                     )
                 } else {
                     Text(
-                        text = "Kirim Laporan",
+                        text = stringResource(R.string.btn_submit_report),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -378,7 +381,7 @@ private fun ReportFormField(
             focusedContainerColor = PureWhite,
             unfocusedContainerColor = PureWhite,
             focusedBorderColor = ForestGreenDark,
-            unfocusedBorderColor = Color(0xFFD5DDD6),
+            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
             focusedTextColor = TextPrimary,
             unfocusedTextColor = TextPrimary,
             cursorColor = ForestGreenDark
