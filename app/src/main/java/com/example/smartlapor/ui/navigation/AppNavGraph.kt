@@ -2,8 +2,6 @@ package com.example.smartlapor.ui.navigation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -30,12 +28,14 @@ import com.example.smartlapor.ui.screens.auth.LoginScreen
 import com.example.smartlapor.ui.screens.auth.RegisterScreen
 import com.example.smartlapor.ui.screens.auth.SplashScreen
 import com.example.smartlapor.ui.screens.auth.WelcomeScreen
+import com.example.smartlapor.ui.screens.user.AnnouncementsScreen
 import com.example.smartlapor.ui.screens.user.CreateReportScreen
-import com.example.smartlapor.ui.screens.user.UserBottomNavBar
+import com.example.smartlapor.ui.screens.user.ProfileScreen
+import com.example.smartlapor.ui.screens.user.ReportDetailScreen
+import com.example.smartlapor.ui.screens.user.ReportHistoryScreen
 import com.example.smartlapor.ui.screens.user.UserHomeScreen
 import com.example.smartlapor.ui.theme.CreamBackground
 import com.example.smartlapor.ui.theme.ForestGreenDark
-import com.example.smartlapor.ui.theme.PureWhite
 import com.example.smartlapor.ui.theme.TextSecondary
 import com.example.smartlapor.ui.viewmodel.AuthViewModel
 import com.example.smartlapor.ui.viewmodel.AuthViewModelFactory
@@ -130,7 +130,7 @@ fun AppNavGraph(
             )
         }
 
-        // 2. Role Masyarakat: Beranda & Buat Laporan (Sudah Aktif)
+        // 2. Role Masyarakat: Semua Layar Utama Aktif
         composable(Screen.UserHome.route) {
             UserHomeScreen(
                 reportViewModel = reportViewModel,
@@ -150,30 +150,28 @@ fun AppNavGraph(
             )
         }
 
-        // 3. Halaman Masyarakat Berikutnya (Target Hari 3 — Sementara agar tab aman diklik)
         composable(Screen.ReportHistory.route) {
-            TempUserTabScreen(
-                title = "Riwayat Laporan",
-                subtitle = "Daftar laporan pribadi Anda akan tampil di sini (Target Hari 3).",
-                currentRoute = Screen.ReportHistory.route,
-                onNavigateTab = navigateUserTab
+            ReportHistoryScreen(
+                reportViewModel = reportViewModel,
+                onReportClick = { reportId ->
+                    navController.navigate(Screen.ReportDetail.createRoute(reportId))
+                },
+                onNavigateToHome = { navigateUserTab(Screen.UserHome.route) },
+                onNavigateToAnnouncements = { navigateUserTab(Screen.Announcements.route) },
+                onNavigateToProfile = { navigateUserTab(Screen.Profile.route) }
             )
         }
 
         composable(Screen.Announcements.route) {
-            TempUserTabScreen(
-                title = "Info Lingkungan",
-                subtitle = "Daftar lengkap pengumuman lingkungan akan tampil di sini (Target Hari 3).",
-                currentRoute = Screen.Announcements.route,
+            AnnouncementsScreen(
+                reportViewModel = reportViewModel,
                 onNavigateTab = navigateUserTab
             )
         }
 
         composable(Screen.Profile.route) {
-            TempUserTabScreen(
-                title = "Profil Pengguna",
-                subtitle = "Informasi akun & bukti laporan tersimpan akan tampil di sini (Target Hari 3).",
-                currentRoute = Screen.Profile.route,
+            ProfileScreen(
+                reportViewModel = reportViewModel,
                 onNavigateTab = navigateUserTab,
                 onLogoutClick = {
                     authViewModel.logout {
@@ -190,13 +188,17 @@ fun AppNavGraph(
             arguments = listOf(navArgument("reportId") { type = NavType.IntType })
         ) { backStackEntry ->
             val reportId = backStackEntry.arguments?.getInt("reportId") ?: 0
-            TempDetailScreen(
+            ReportDetailScreen(
                 reportId = reportId,
-                onBackClick = { navController.popBackStack() }
+                reportViewModel = reportViewModel,
+                onNavigateBack = { navController.popBackStack() },
+                onEditClick = { editReportId ->
+                    // TODO: Sambungkan ke EditReportScreen saat layar selesai dibuat
+                }
             )
         }
 
-        // 4. Role Admin (Target Hari 4–5)
+        // 3. Role Admin (Tahap Berikutnya)
         composable(Screen.AdminDashboard.route) {
             TempRoleLandingScreen(
                 roleTitle = "Dashboard Admin (Petugas)",
@@ -208,103 +210,6 @@ fun AppNavGraph(
                         }
                     }
                 }
-            )
-        }
-    }
-}
-
-@Composable
-private fun TempUserTabScreen(
-    title: String,
-    subtitle: String,
-    currentRoute: String,
-    onNavigateTab: (String) -> Unit,
-    onLogoutClick: (() -> Unit)? = null
-) {
-    Scaffold(
-        containerColor = CreamBackground,
-        bottomBar = {
-            UserBottomNavBar(
-                currentRoute = currentRoute,
-                onNavigateTab = onNavigateTab
-            )
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(28.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = title,
-                color = ForestGreenDark,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(
-                text = subtitle,
-                color = TextSecondary,
-                fontSize = 14.sp,
-                textAlign = TextAlign.Center
-            )
-            if (onLogoutClick != null) {
-                Spacer(modifier = Modifier.height(24.dp))
-                EcoPrimaryButton(text = "Keluar (Logout)", onClick = onLogoutClick)
-            }
-        }
-    }
-}
-
-@Composable
-private fun TempDetailScreen(
-    reportId: Int,
-    onBackClick: () -> Unit
-) {
-    Scaffold(
-        containerColor = CreamBackground,
-        topBar = {
-            Surface(color = ForestGreenDark) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .statusBarsPadding()
-                        .height(58.dp)
-                        .padding(horizontal = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = onBackClick) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Kembali",
-                            tint = PureWhite
-                        )
-                    }
-                    Text(
-                        text = "Detail Laporan #$reportId",
-                        color = PureWhite,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-        }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(24.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "Halaman detail & tanggapan petugas untuk laporan #$reportId akan dibuat di tahap berikutnya (Hari 3).",
-                color = TextSecondary,
-                textAlign = TextAlign.Center
             )
         }
     }
