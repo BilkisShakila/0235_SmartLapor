@@ -121,4 +121,21 @@
     <string name="profile_user_fallback">Pengguna Smart Lapor</string>
     <string name="btn_confirm_logout">Ya, Keluar</string>
 
+    <!-- Tambahan untuk UserHomeScreen  -->
+    <string name="home_greeting">Halo, %1$s</string>
+    <string name="home_citizen_fallback">Warga</string>
+    <string name="home_hero_badge">INFO LINGKUNGAN</string>
+    <string name="home_hero_fallback_title">Info &amp; Pengumuman Lingkungan</string>
+    <string name="home_hero_fallback_desc">Ketuk untuk melihat pengumuman terbaru dari petugas.</string>
+    <string name="home_hero_date_suffix">%1$s • Ketuk untuk selengkapnya</string>
+    <string name="home_search_hint">Cari laporan…</string>
+    <string name="home_section_recent">Laporan Terkini</string>
+    <string name="home_empty_title">Belum ada laporan ditemukan</string>
+    <string name="home_empty_desc">Tekan tombol + Lapor di kanan bawah untuk melaporkan masalah lingkungan sekitar.</string>
+    <string name="home_fab_report">Lapor</string>
+    <string name="cd_clear_search">Bersihkan pencarian</string>
+    <string name="cd_view_detail">Lihat detail</string>
+    <string name="nav_history">Riwayat</string>
+    <string name="nav_info">Info</string>
+
 </resources>
