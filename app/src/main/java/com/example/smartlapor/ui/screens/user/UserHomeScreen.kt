@@ -44,11 +44,13 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.smartlapor.R
 import com.example.smartlapor.data.model.Announcement
 import com.example.smartlapor.data.model.Report
 import com.example.smartlapor.ui.components.StatusBadge
@@ -69,12 +71,10 @@ fun UserHomeScreen(
     val uiState by reportViewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // Ambil data profil, laporan, & pengumuman saat halaman dibuka
     LaunchedEffect(Unit) {
         reportViewModel.loadHomeData()
     }
 
-    // Tampilkan pesan sukses (misal setelah kirim laporan baru)
     LaunchedEffect(uiState.successMessage) {
         uiState.successMessage?.let { msg ->
             snackbarHostState.showSnackbar(msg)
@@ -95,12 +95,12 @@ fun UserHomeScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "Buat Laporan",
+                    contentDescription = stringResource(R.string.nav_create_report),
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "Lapor",
+                    text = stringResource(R.string.home_fab_report),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -119,7 +119,7 @@ fun UserHomeScreen(
                 .padding(innerPadding),
             contentPadding = PaddingValues(bottom = 96.dp)
         ) {
-            // 1. Header Terang: Smart Lapor + Sapaan + Ikon Lonceng (Pintasan Info)
+            // 1. Header Terang
             item {
                 Row(
                     modifier = Modifier
@@ -130,7 +130,7 @@ fun UserHomeScreen(
                 ) {
                     Column {
                         Text(
-                            text = "Smart Lapor",
+                            text = stringResource(R.string.app_name),
                             color = ForestGreenDark,
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold
@@ -138,9 +138,9 @@ fun UserHomeScreen(
                         Spacer(modifier = Modifier.height(2.dp))
                         val displayName = uiState.currentUser?.name
                             ?.takeIf { it.isNotBlank() }
-                            ?: "Warga"
+                            ?: stringResource(R.string.home_citizen_fallback)
                         Text(
-                            text = "Halo, $displayName",
+                            text = stringResource(R.string.home_greeting, displayName),
                             color = TextSecondary,
                             fontSize = 14.sp
                         )
@@ -149,7 +149,7 @@ fun UserHomeScreen(
                     IconButton(onClick = { onNavigateTab(Screen.Announcements.route) }) {
                         Icon(
                             imageVector = Icons.Outlined.Notifications,
-                            contentDescription = "Info Lingkungan",
+                            contentDescription = stringResource(R.string.announcements_title),
                             tint = ForestGreenDark,
                             modifier = Modifier.size(26.dp)
                         )
@@ -167,7 +167,7 @@ fun UserHomeScreen(
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
-            // 3. Search Bar Putih Pill dengan Bayangan Halus
+            // 3. Search Bar Pill
             item {
                 HomePillSearchBar(
                     query = uiState.searchQuery,
@@ -189,7 +189,10 @@ fun UserHomeScreen(
                             onClick = { reportViewModel.updateSelectedCategory(category) },
                             shape = CircleShape,
                             color = if (isSelected) ForestGreenDark else PureWhite,
-                            border = if (isSelected) null else BorderStroke(1.dp, Color(0xFFD4DCD5))
+                            border = if (isSelected) null else BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.outlineVariant
+                            )
                         ) {
                             Text(
                                 text = category,
@@ -214,7 +217,7 @@ fun UserHomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Laporan Terkini",
+                        text = stringResource(R.string.home_section_recent),
                         color = TextPrimary,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
@@ -225,7 +228,7 @@ fun UserHomeScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
-                            contentDescription = "Muat ulang",
+                            contentDescription = stringResource(R.string.history_refresh_desc),
                             tint = ForestGreenPrimary,
                             modifier = Modifier.size(20.dp)
                         )
@@ -234,7 +237,7 @@ fun UserHomeScreen(
                 Spacer(modifier = Modifier.height(8.dp))
             }
 
-            // Banner Error (jika koneksi server gagal)
+            // Banner Error
             if (!uiState.errorMessage.isNullOrBlank()) {
                 item {
                     Surface(
@@ -257,7 +260,7 @@ fun UserHomeScreen(
                             )
                             TextButton(onClick = { reportViewModel.loadHomeData() }) {
                                 Text(
-                                    text = "Coba Lagi",
+                                    text = stringResource(R.string.history_retry),
                                     color = StatusRejectedText,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp
@@ -285,7 +288,7 @@ fun UserHomeScreen(
                     Surface(
                         color = PureWhite,
                         shape = RoundedCornerShape(18.dp),
-                        border = BorderStroke(1.dp, Color(0xFFE6ECE7)),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp, vertical = 8.dp)
@@ -302,14 +305,14 @@ fun UserHomeScreen(
                             )
                             Spacer(modifier = Modifier.height(10.dp))
                             Text(
-                                text = "Belum ada laporan ditemukan",
+                                text = stringResource(R.string.home_empty_title),
                                 color = TextPrimary,
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 15.sp
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Tekan tombol + Lapor di kanan bawah untuk melaporkan masalah lingkungan sekitar.",
+                                text = stringResource(R.string.home_empty_desc),
                                 color = TextSecondary,
                                 fontSize = 12.sp
                             )
@@ -346,7 +349,6 @@ private fun AnnouncementHeroCard(
         modifier = modifier.fillMaxWidth()
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
-            // Aksen Lingkaran Halus + Ikon Kalender Daun di Pojok Kanan Atas
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
@@ -364,11 +366,11 @@ private fun AnnouncementHeroCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Surface(
-                        color = Color(0xFFD5E3D6),
+                        color = SageSurface,
                         shape = CircleShape
                     ) {
                         Text(
-                            text = "INFO LINGKUNGAN",
+                            text = stringResource(R.string.home_hero_badge),
                             color = ForestGreenDark,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
@@ -380,7 +382,8 @@ private fun AnnouncementHeroCard(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
-                        text = announcement?.title ?: "Info & Pengumuman Lingkungan",
+                        text = announcement?.title
+                            ?: stringResource(R.string.home_hero_fallback_title),
                         color = PureWhite,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
@@ -392,9 +395,12 @@ private fun AnnouncementHeroCard(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     val subtitle = when {
-                        announcement == null -> "Ketuk untuk melihat pengumuman terbaru dari petugas."
+                        announcement == null -> stringResource(R.string.home_hero_fallback_desc)
                         !announcement.publishDate.isNullOrBlank() ->
-                            announcement.publishDate.take(10) + " • Ketuk untuk selengkapnya"
+                            stringResource(
+                                R.string.home_hero_date_suffix,
+                                announcement.publishDate.take(10)
+                            )
                         else -> announcement.content
                     }
 
@@ -419,13 +425,13 @@ private fun AnnouncementHeroCard(
                     Icon(
                         imageVector = Icons.Outlined.CalendarMonth,
                         contentDescription = null,
-                        tint = Color(0xFFD5E3D6),
+                        tint = SageSurface,
                         modifier = Modifier.size(30.dp)
                     )
                     Icon(
                         imageVector = Icons.Outlined.Eco,
                         contentDescription = null,
-                        tint = Color(0xFF81C784),
+                        tint = ForestGreenPrimary,
                         modifier = Modifier
                             .size(16.dp)
                             .align(Alignment.BottomEnd)
@@ -447,7 +453,7 @@ private fun HomePillSearchBar(
         color = PureWhite,
         shape = CircleShape,
         shadowElevation = 4.dp,
-        border = BorderStroke(1.dp, Color(0xFFE7EDE8)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = modifier
             .fillMaxWidth()
             .height(50.dp)
@@ -460,7 +466,7 @@ private fun HomePillSearchBar(
         ) {
             Icon(
                 imageVector = Icons.Default.Search,
-                contentDescription = "Cari laporan",
+                contentDescription = stringResource(R.string.home_search_hint),
                 tint = TextSecondary,
                 modifier = Modifier.size(20.dp)
             )
@@ -471,7 +477,7 @@ private fun HomePillSearchBar(
             ) {
                 if (query.isEmpty()) {
                     Text(
-                        text = "Cari laporan...",
+                        text = stringResource(R.string.home_search_hint),
                         color = TextSecondary.copy(alpha = 0.85f),
                         fontSize = 14.sp
                     )
@@ -495,7 +501,7 @@ private fun HomePillSearchBar(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Bersihkan",
+                        contentDescription = stringResource(R.string.cd_clear_search),
                         tint = TextSecondary,
                         modifier = Modifier.size(18.dp)
                     )
@@ -515,7 +521,7 @@ fun ReportListCard(
         onClick = onClick,
         color = PureWhite,
         shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.dp, Color(0xFFE5ECE6)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shadowElevation = 2.dp,
         modifier = modifier.fillMaxWidth()
     ) {
@@ -525,7 +531,6 @@ fun ReportListCard(
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Thumbnail Foto Bukti (Lokal) atau Ikon Kategori
             ReportThumbnail(
                 photoPath = report.evidencePhoto,
                 category = report.category
@@ -548,7 +553,7 @@ fun ReportListCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Outlined.LocationOn,
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.cd_location),
                         tint = TextSecondary,
                         modifier = Modifier.size(13.dp)
                     )
@@ -581,7 +586,7 @@ fun ReportListCard(
 
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = "Lihat detail",
+                contentDescription = stringResource(R.string.cd_view_detail),
                 tint = TextSecondary.copy(alpha = 0.7f),
                 modifier = Modifier.size(22.dp)
             )
@@ -620,7 +625,7 @@ private fun ReportThumbnail(
         if (bitmap != null) {
             Image(
                 bitmap = bitmap!!,
-                contentDescription = "Foto bukti laporan",
+                contentDescription = stringResource(R.string.cd_evidence_photo),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
@@ -643,7 +648,7 @@ private fun ReportThumbnail(
 
 private data class UserNavItem(
     val route: String,
-    val label: String,
+    val labelRes: Int,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector
 )
@@ -654,10 +659,10 @@ fun UserBottomNavBar(
     onNavigateTab: (String) -> Unit
 ) {
     val items = listOf(
-        UserNavItem(Screen.UserHome.route, "Beranda", Icons.Filled.Home, Icons.Outlined.Home),
-        UserNavItem(Screen.ReportHistory.route, "Riwayat", Icons.Filled.History, Icons.Outlined.History),
-        UserNavItem(Screen.Announcements.route, "Info", Icons.Filled.Campaign, Icons.Outlined.Campaign),
-        UserNavItem(Screen.Profile.route, "Profil", Icons.Filled.Person, Icons.Outlined.Person)
+        UserNavItem(Screen.UserHome.route, R.string.nav_home, Icons.Filled.Home, Icons.Outlined.Home),
+        UserNavItem(Screen.ReportHistory.route, R.string.nav_history, Icons.Filled.History, Icons.Outlined.History),
+        UserNavItem(Screen.Announcements.route, R.string.nav_info, Icons.Filled.Campaign, Icons.Outlined.Campaign),
+        UserNavItem(Screen.Profile.route, R.string.nav_profile, Icons.Filled.Person, Icons.Outlined.Person)
     )
 
     Surface(
@@ -665,7 +670,10 @@ fun UserBottomNavBar(
         shadowElevation = 8.dp
     ) {
         Column {
-            HorizontalDivider(color = Color(0xFFE6ECE7), thickness = 1.dp)
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant,
+                thickness = 1.dp
+            )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -675,6 +683,7 @@ fun UserBottomNavBar(
             ) {
                 items.forEach { item ->
                     val isSelected = currentRoute == item.route
+                    val label = stringResource(item.labelRes)
                     Column(
                         modifier = Modifier
                             .weight(1f)
@@ -685,7 +694,6 @@ fun UserBottomNavBar(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.SpaceBetween
                     ) {
-                        // Garis indikator hijau tipis di atas tab yang aktif (sesuai prototipe)
                         Box(
                             modifier = Modifier
                                 .width(40.dp)
@@ -700,13 +708,13 @@ fun UserBottomNavBar(
                         ) {
                             Icon(
                                 imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
-                                contentDescription = item.label,
+                                contentDescription = label,
                                 tint = if (isSelected) ForestGreenDark else TextSecondary,
                                 modifier = Modifier.size(22.dp)
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = item.label,
+                                text = label,
                                 color = if (isSelected) ForestGreenDark else TextSecondary,
                                 fontSize = 11.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
