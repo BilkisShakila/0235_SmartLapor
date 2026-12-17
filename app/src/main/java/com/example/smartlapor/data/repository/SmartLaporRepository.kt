@@ -36,22 +36,21 @@ class SmartLaporRepository(
                 tokenManager.saveSession(access, refresh, user.role)
                 Response.success(
                     AuthResponse(
-                        message = apiBody.message ?: "Login berhasil.",
+                        message = apiBody.message.orEmpty(),
                         accessToken = access,
                         refreshToken = refresh,
                         user = user
                     )
                 )
             } else {
-                val errJson = """{"message":"${apiBody?.message ?: "Data sesi tidak valid."}"}"""
+                val errJson = """{"message":"${apiBody?.message.orEmpty()}"}"""
                 Response.error(
                     400,
                     errJson.toResponseBody("application/json".toMediaTypeOrNull())
                 )
             }
         } else {
-            val rawError = response.errorBody()?.string()
-                ?: """{"message":"Email atau password salah."}"""
+            val rawError = response.errorBody()?.string() ?: """{"message":""}"""
             Response.error(
                 response.code(),
                 rawError.toResponseBody("application/json".toMediaTypeOrNull())
@@ -73,8 +72,7 @@ class SmartLaporRepository(
             // jadi langsung lanjutkan auto-login agar sesi JWT tersimpan
             login(email, password)
         } else {
-            val rawError = response.errorBody()?.string()
-                ?: """{"message":"Registrasi gagal. Email mungkin sudah terdaftar."}"""
+            val rawError = response.errorBody()?.string() ?: """{"message":""}"""
             Response.error(
                 if (response.code() >= 400) response.code() else 400,
                 rawError.toResponseBody("application/json".toMediaTypeOrNull())
