@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -28,6 +29,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.smartlapor.R
 import com.example.smartlapor.ui.theme.*
 
 @Composable
@@ -156,7 +158,10 @@ fun EcoTextField(
                 {
                     TextButton(onClick = { passwordVisible = !passwordVisible }) {
                         Text(
-                            text = if (passwordVisible) "Tutup" else "Lihat",
+                            text = stringResource(
+                                if (passwordVisible) R.string.btn_hide_password
+                                else R.string.btn_show_password
+                            ),
                             color = ForestGreenPrimary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium
@@ -215,7 +220,7 @@ fun EcoSearchBar(
         leadingIcon = {
             Icon(
                 imageVector = Icons.Default.Search,
-                contentDescription = "Cari",
+                contentDescription = stringResource(R.string.cd_search),
                 tint = ForestGreenPrimary
             )
         },
@@ -224,7 +229,7 @@ fun EcoSearchBar(
                 IconButton(onClick = { onQueryChange("") }) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Hapus pencarian",
+                        contentDescription = stringResource(R.string.cd_clear_search),
                         tint = TextSecondary
                     )
                 }
@@ -249,12 +254,12 @@ fun StatusBadge(
     status: String,
     modifier: Modifier = Modifier
 ) {
-    val (label, bgColor, textColor) = when (status.lowercase()) {
-        "pending", "menunggu", "terkirim" -> Triple("Menunggu", StatusPendingBg, StatusPendingText)
-        "in_progress", "diproses" -> Triple("Diproses", StatusProgressBg, StatusProgressText)
-        "resolved", "selesai" -> Triple("Selesai", StatusResolvedBg, StatusResolvedText)
-        "rejected", "ditolak" -> Triple("Ditolak", StatusRejectedBg, StatusRejectedText)
-        else -> Triple(status, SageSurface, ForestGreenDark)
+    val (labelRes, bgColor, textColor) = when (status.lowercase()) {
+        "pending", "menunggu", "terkirim" -> Triple(R.string.status_pending, StatusPendingBg, StatusPendingText)
+        "in_progress", "process", "diproses" -> Triple(R.string.status_in_progress, StatusProgressBg, StatusProgressText)
+        "resolved", "done", "selesai" -> Triple(R.string.status_resolved, StatusResolvedBg, StatusResolvedText)
+        "rejected", "ditolak" -> Triple(R.string.status_rejected, StatusRejectedBg, StatusRejectedText)
+        else -> Triple(null, SageSurface, ForestGreenDark)
     }
 
     Surface(
@@ -263,7 +268,7 @@ fun StatusBadge(
         modifier = modifier
     ) {
         Text(
-            text = label,
+            text = labelRes?.let { stringResource(it) } ?: status,
             color = textColor,
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
@@ -276,8 +281,8 @@ fun StatusBadge(
 fun ConfirmActionDialog(
     title: String,
     message: String,
-    confirmText: String = "Ya, Lanjutkan",
-    dismissText: String = "Batal",
+    confirmText: String = stringResource(R.string.btn_confirm_default),
+    dismissText: String = stringResource(R.string.btn_cancel),
     isDestructive: Boolean = true,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
