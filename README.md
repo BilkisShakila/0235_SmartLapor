@@ -86,6 +86,7 @@ Pada Week 4, pengerjaan proyek **Smart Lapor** terbagi menjadi finalisasi dokume
 
 ### 📜 Daftar Riwayat Commit (Week 4)
 | No | Hash Commit | Pesan Commit |
+| :---: | :---: | :--- |
 | 1 | `<isi-hash-1>` | `docs: finalisasi SRS v1.0, pemisahan diagram CRUD, dan revisi ERD/RAT 4 entitas` |
 | 2 | `<isi-hash-2>` | `chore: konfigurasi dependencies dan permissions pada build.gradle.kts dan AndroidManifest` |
 | 3 | `<isi-hash-3>` | `feat: tambah struktur paket MVVM dan data model 4 entitas` |
@@ -120,6 +121,7 @@ Pada Week 5 (`24 Desember 2026`), pengerjaan proyek **Smart Lapor** berfokus pad
 
 ### 📜 Daftar Riwayat Commit Backend (`0235_API_SmartLapor`) — Week 5 (24 Desember 2026)
 | No | Hash Commit | Pesan Commit |
+| :---: | :---: | :--- |
 | 1 | `5ab626c` | `chore: initial setup project backend express` |
 | 2 | `5ab626c` | `feat: setup konfigurasi koneksi database postgresql dengan sequelize` |
 | 3 | `5ab626c` | `feat: setup server express dan verifikasi koneksi database` |
@@ -167,9 +169,20 @@ Pada Week 6, pengerjaan proyek **Smart Lapor** berfokus pada penerapan sistem de
 10. **Penyambungan Rute Masyarakat & Pengujian End-to-End (`ui/navigation/AppNavGraph.kt`):**
   - Mendaftarkan `ReportViewModel`, `UserHomeScreen`, `CreateReportScreen`, serta rute navigasi bawah (*Riwayat*, *Info*, *Profil*) pada `AppNavGraph.kt`.
   - Menguji alur lengkap **Registrasi & Login Masyarakat → Beranda → Buat Laporan Baru** pada emulator Android (*Pixel 3a XL*) hingga berhasil terhubung dengan database PostgreSQL.
+11. **Pembangunan 4 Layar Lengkap Modul Masyarakat Tanpa *Hardcode* (`ui/screens/user/` & `res/values/strings.xml`):**
+  - Menambahkan seluruh teks antarmuka ke dalam `res/values/strings.xml` dan menggunakan warna tema (`Color.kt` / `MaterialTheme.colorScheme`) agar seluruh layar baru bebas dari teks dan kode warna *hardcoded*.
+  - **`ReportHistoryScreen.kt`:** Membangun halaman tab **Riwayat** untuk memantau daftar laporan pribadi (`GET /api/reports/my`), lengkap dengan bilah pencarian dan filter *chip* status (*Semua*, *Menunggu*, *Diproses*, *Selesai*, *Ditolak*).
+  - **`ReportDetailScreen.kt`:** Membangun halaman rincian laporan (`GET /api/reports/{id}`) yang menampilkan pratinjau foto bukti lokal, informasi laporan, daftar tanggapan petugas, tombol **Simpan Bukti ke HP**, serta tombol **Ubah** dan **Hapus** (dengan dialog konfirmasi) khusus saat status laporan masih *pending*.
+  - **`AnnouncementsScreen.kt`:** Membangun halaman tab **Info** yang menampilkan daftar pengumuman lingkungan terbaru dari petugas lengkap dengan fitur pencarian.
+  - **`ProfileScreen.kt`:** Membangun halaman tab **Profil** untuk menampilkan informasi pengguna aktif, daftar file bukti dan tanda terima lokal yang tersimpan di perangkat, serta tombol **Logout** dengan dialog konfirmasi.
+12. **Integrasi Navigasi Penuh Modul Masyarakat & Pengujian Emulator (`ui/navigation/AppNavGraph.kt`):**
+  - Menghubungkan `ReportHistoryScreen`, `AnnouncementsScreen`, `ProfileScreen`, dan `ReportDetailScreen` ke dalam `AppNavGraph.kt` menggantikan layar sementara (*placeholder*).
+  - Menguji kembali kompilasi dan alur navigasi keempat tab bawah Masyarakat beserta rincian laporan pada emulator Android (*Pixel 3a XL*) hingga berjalan lancar.
 
 ### 📜 Daftar Riwayat Commit Mobile App (`0235_SmartLapor`) — Week 6
+
 | No | Hash Commit | Pesan Commit |
+| :---: | :---: | :--- |
 | 1 | `12116fd` | `Update AppNavGraph to set Splash as start destination and integrate Auth screens with AuthViewModel` |
 | 2 | `96a77d2` | `Add AuthViewModel and AuthUiState for authentication handling` |
 | 3 | `a74c9ff` | `Add material-icons-extended dependency` |
@@ -195,3 +208,9 @@ Pada Week 6, pengerjaan proyek **Smart Lapor** berfokus pada penerapan sistem de
 | 23 | `8120bcb` | `Add ApiResponse, AdminSummary, and ReportRequest models and update existing data classes` |
 | 24 | `2630596` | `Add CreateReportScreen composable for report submission` |
 | 25 | `556fbe4` | `Integrate UserHomeScreen, CreateReportScreen, and user navigation routes in AppNavGraph` |
+| 26 | `b1103b5` | `Merge remote-tracking branch 'origin/master'` |
+| 27 | `f7c50fc` | `Add string resources for ReportHistory, ReportDetail, Announcements, and Profile screens` |
+| 28 | `7e64c6c` | `Add ReportHistoryScreen composable to display and filter user report history` |
+| 29 | `b235439` | `Add ReportDetailScreen composable for viewing report details and officer responses` |
+| 30 | `9594f01` | `Add ProfileScreen composable for user profile, local files, and logout functionality` |
+| 31 | `c772f0e` | `Integrate ReportHistory, Announcements, Profile, and ReportDetail screens in AppNavGraph` |
