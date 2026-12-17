@@ -1,9 +1,11 @@
 package com.example.smartlapor.ui.viewmodel
 
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.smartlapor.R
 import com.example.smartlapor.data.model.Announcement
 import com.example.smartlapor.data.model.Report
 import com.example.smartlapor.data.model.ReportRequest
@@ -35,7 +37,11 @@ data class ReportUiState(
     val isLoading: Boolean = false,
     val isSubmitting: Boolean = false,
     val successMessage: String? = null,
-    val errorMessage: String? = null
+    @StringRes val successMessageRes: Int? = null,
+    val successArg: String? = null,
+    val errorMessage: String? = null,
+    @StringRes val errorMessageRes: Int? = null,
+    val errorArg: String? = null
 )
 
 class ReportViewModel(
@@ -57,7 +63,9 @@ class ReportViewModel(
     // Memuat data awal untuk Beranda Masyarakat
     fun loadHomeData() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update {
+                it.copy(isLoading = true, errorMessage = null, errorMessageRes = null, errorArg = null)
+            }
             try {
                 val profileRes = runCatching { repository.getProfile() }.getOrNull()
                 val reportsRes = repository.getReports(
@@ -72,8 +80,8 @@ class ReportViewModel(
                     _uiState.value.reports
                 }
 
-                val errorMsg = if (!reportsRes.isSuccessful) {
-                    parseErrorMessage(reportsRes.errorBody()?.string(), "Gagal memuat daftar laporan")
+                val serverError = if (!reportsRes.isSuccessful) {
+                    parseErrorMessage(reportsRes.errorBody()?.string())
                 } else null
 
                 _uiState.update { state ->
@@ -86,14 +94,23 @@ class ReportViewModel(
                             announcementsRes.body()?.data.orEmpty()
                         } else state.announcements,
                         isLoading = false,
-                        errorMessage = errorMsg
+                        errorMessage = serverError,
+                        errorMessageRes = if (!reportsRes.isSuccessful && serverError == null) {
+                            R.string.error_load_reports
+                        } else null
                     )
                 }
             } catch (e: Exception) {
+                val reason = e.localizedMessage?.takeIf { it.isNotBlank() }
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = "Tidak dapat terhubung ke server: ${e.localizedMessage ?: "Cek koneksi backend"}"
+                        errorMessageRes = if (reason != null) {
+                            R.string.error_connect_server
+                        } else {
+                            R.string.error_check_backend
+                        },
+                        errorArg = reason
                     )
                 }
             }
@@ -113,7 +130,9 @@ class ReportViewModel(
 
     fun loadFilteredReports() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update {
+                it.copy(isLoading = true, errorMessage = null, errorMessageRes = null, errorArg = null)
+            }
             try {
                 val response = repository.getReports(
                     search = _uiState.value.searchQuery,
@@ -124,16 +143,23 @@ class ReportViewModel(
                         it.copy(reports = response.body()?.data.orEmpty(), isLoading = false)
                     }
                 } else {
+                    val serverError = parseErrorMessage(response.errorBody()?.string())
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = parseErrorMessage(response.errorBody()?.string(), "Gagal mencari laporan")
+                            errorMessage = serverError,
+                            errorMessageRes = if (serverError == null) R.string.error_search_reports else null
                         )
                     }
                 }
             } catch (e: Exception) {
+                val reason = e.localizedMessage?.takeIf { it.isNotBlank() }
                 _uiState.update {
-                    it.copy(isLoading = false, errorMessage = "Koneksi bermasalah: ${e.localizedMessage}")
+                    it.copy(
+                        isLoading = false,
+                        errorMessageRes = if (reason != null) R.string.error_connection_issue else R.string.error_unknown,
+                        errorArg = reason
+                    )
                 }
             }
         }
@@ -142,7 +168,9 @@ class ReportViewModel(
     // Memuat Riwayat Laporan Pribadi Masyarakat
     fun loadMyReports(search: String? = null, status: String? = null) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update {
+                it.copy(isLoading = true, errorMessage = null, errorMessageRes = null, errorArg = null)
+            }
             try {
                 val response = repository.getMyReports(search = search, status = status)
                 if (response.isSuccessful) {
@@ -150,16 +178,23 @@ class ReportViewModel(
                         it.copy(myReports = response.body()?.data.orEmpty(), isLoading = false)
                     }
                 } else {
+                    val serverError = parseErrorMessage(response.errorBody()?.string())
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = parseErrorMessage(response.errorBody()?.string(), "Gagal memuat riwayat laporan")
+                            errorMessage = serverError,
+                            errorMessageRes = if (serverError == null) R.string.error_load_my_reports else null
                         )
                     }
                 }
             } catch (e: Exception) {
+                val reason = e.localizedMessage?.takeIf { it.isNotBlank() }
                 _uiState.update {
-                    it.copy(isLoading = false, errorMessage = "Koneksi bermasalah: ${e.localizedMessage}")
+                    it.copy(
+                        isLoading = false,
+                        errorMessageRes = if (reason != null) R.string.error_connection_issue else R.string.error_unknown,
+                        errorArg = reason
+                    )
                 }
             }
         }
@@ -168,7 +203,9 @@ class ReportViewModel(
     // Memuat Detail Laporan & Daftar Tanggapan Petugas (langsung dari GET /api/reports/:id)
     fun loadReportDetail(reportId: Int) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update {
+                it.copy(isLoading = true, errorMessage = null, errorMessageRes = null, errorArg = null)
+            }
             try {
                 val detailRes = repository.getReportDetail(reportId)
                 if (detailRes.isSuccessful) {
@@ -181,16 +218,23 @@ class ReportViewModel(
                         )
                     }
                 } else {
+                    val serverError = parseErrorMessage(detailRes.errorBody()?.string())
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = parseErrorMessage(detailRes.errorBody()?.string(), "Gagal memuat detail laporan")
+                            errorMessage = serverError,
+                            errorMessageRes = if (serverError == null) R.string.error_load_report_detail else null
                         )
                     }
                 }
             } catch (e: Exception) {
+                val reason = e.localizedMessage?.takeIf { it.isNotBlank() }
                 _uiState.update {
-                    it.copy(isLoading = false, errorMessage = "Koneksi bermasalah: ${e.localizedMessage}")
+                    it.copy(
+                        isLoading = false,
+                        errorMessageRes = if (reason != null) R.string.error_connection_issue else R.string.error_unknown,
+                        errorArg = reason
+                    )
                 }
             }
         }
@@ -206,12 +250,22 @@ class ReportViewModel(
         onSuccess: () -> Unit
     ) {
         if (title.isBlank() || category.isBlank() || location.isBlank() || description.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Semua kolom wajib diisi sebelum mengirim laporan.") }
+            _uiState.update { it.copy(errorMessageRes = R.string.error_create_report_empty) }
             return
         }
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isSubmitting = true, errorMessage = null, successMessage = null) }
+            _uiState.update {
+                it.copy(
+                    isSubmitting = true,
+                    errorMessage = null,
+                    errorMessageRes = null,
+                    errorArg = null,
+                    successMessage = null,
+                    successMessageRes = null,
+                    successArg = null
+                )
+            }
             try {
                 val savedPhotoFile = photoUri?.let { repository.saveEvidenceImageLocally(it) }
                 val request = ReportRequest(
@@ -236,23 +290,30 @@ class ReportViewModel(
                     _uiState.update {
                         it.copy(
                             isSubmitting = false,
-                            successMessage = "Laporan berhasil dikirim dan bukti tersimpan di perangkat.",
+                            successMessageRes = R.string.success_report_created,
                             savedLocalFiles = repository.getSavedLocalEvidences()
                         )
                     }
                     loadHomeData()
                     onSuccess()
                 } else {
+                    val serverError = parseErrorMessage(response.errorBody()?.string())
                     _uiState.update {
                         it.copy(
                             isSubmitting = false,
-                            errorMessage = parseErrorMessage(response.errorBody()?.string(), "Gagal mengirim laporan")
+                            errorMessage = serverError,
+                            errorMessageRes = if (serverError == null) R.string.error_create_report_failed else null
                         )
                     }
                 }
             } catch (e: Exception) {
+                val reason = e.localizedMessage?.takeIf { it.isNotBlank() }
                 _uiState.update {
-                    it.copy(isSubmitting = false, errorMessage = "Koneksi bermasalah: ${e.localizedMessage}")
+                    it.copy(
+                        isSubmitting = false,
+                        errorMessageRes = if (reason != null) R.string.error_connection_issue else R.string.error_unknown,
+                        errorArg = reason
+                    )
                 }
             }
         }
@@ -270,12 +331,22 @@ class ReportViewModel(
         onSuccess: () -> Unit
     ) {
         if (title.isBlank() || category.isBlank() || location.isBlank() || description.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Semua kolom laporan tidak boleh kosong.") }
+            _uiState.update { it.copy(errorMessageRes = R.string.error_update_report_empty) }
             return
         }
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isSubmitting = true, errorMessage = null, successMessage = null) }
+            _uiState.update {
+                it.copy(
+                    isSubmitting = true,
+                    errorMessage = null,
+                    errorMessageRes = null,
+                    errorArg = null,
+                    successMessage = null,
+                    successMessageRes = null,
+                    successArg = null
+                )
+            }
             try {
                 val photoPath = newPhotoUri?.let {
                     repository.saveEvidenceImageLocally(it)?.absolutePath
@@ -294,23 +365,30 @@ class ReportViewModel(
                     _uiState.update {
                         it.copy(
                             isSubmitting = false,
-                            successMessage = "Perubahan laporan berhasil disimpan."
+                            successMessageRes = R.string.success_report_updated
                         )
                     }
                     loadReportDetail(reportId)
                     loadMyReports()
                     onSuccess()
                 } else {
+                    val serverError = parseErrorMessage(response.errorBody()?.string())
                     _uiState.update {
                         it.copy(
                             isSubmitting = false,
-                            errorMessage = parseErrorMessage(response.errorBody()?.string(), "Gagal memperbarui laporan")
+                            errorMessage = serverError,
+                            errorMessageRes = if (serverError == null) R.string.error_update_report_failed else null
                         )
                     }
                 }
             } catch (e: Exception) {
+                val reason = e.localizedMessage?.takeIf { it.isNotBlank() }
                 _uiState.update {
-                    it.copy(isSubmitting = false, errorMessage = "Koneksi bermasalah: ${e.localizedMessage}")
+                    it.copy(
+                        isSubmitting = false,
+                        errorMessageRes = if (reason != null) R.string.error_connection_issue else R.string.error_unknown,
+                        errorArg = reason
+                    )
                 }
             }
         }
@@ -319,30 +397,47 @@ class ReportViewModel(
     // Menghapus Laporan
     fun deleteReport(reportId: Int, onSuccess: () -> Unit) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isSubmitting = true, errorMessage = null, successMessage = null) }
+            _uiState.update {
+                it.copy(
+                    isSubmitting = true,
+                    errorMessage = null,
+                    errorMessageRes = null,
+                    errorArg = null,
+                    successMessage = null,
+                    successMessageRes = null,
+                    successArg = null
+                )
+            }
             try {
                 val response = repository.deleteReport(reportId)
                 if (response.isSuccessful) {
                     _uiState.update {
                         it.copy(
                             isSubmitting = false,
-                            successMessage = "Laporan berhasil dihapus."
+                            successMessageRes = R.string.success_report_deleted
                         )
                     }
                     loadMyReports()
                     loadHomeData()
                     onSuccess()
                 } else {
+                    val serverError = parseErrorMessage(response.errorBody()?.string())
                     _uiState.update {
                         it.copy(
                             isSubmitting = false,
-                            errorMessage = parseErrorMessage(response.errorBody()?.string(), "Gagal menghapus laporan")
+                            errorMessage = serverError,
+                            errorMessageRes = if (serverError == null) R.string.error_delete_report_failed else null
                         )
                     }
                 }
             } catch (e: Exception) {
+                val reason = e.localizedMessage?.takeIf { it.isNotBlank() }
                 _uiState.update {
-                    it.copy(isSubmitting = false, errorMessage = "Koneksi bermasalah: ${e.localizedMessage}")
+                    it.copy(
+                        isSubmitting = false,
+                        errorMessageRes = if (reason != null) R.string.error_connection_issue else R.string.error_unknown,
+                        errorArg = reason
+                    )
                 }
             }
         }
@@ -351,7 +446,9 @@ class ReportViewModel(
     // Memuat Daftar Pengumuman Lingkungan
     fun loadAnnouncements(search: String? = null) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update {
+                it.copy(isLoading = true, errorMessage = null, errorMessageRes = null, errorArg = null)
+            }
             try {
                 val response = repository.getAnnouncements(search)
                 if (response.isSuccessful) {
@@ -359,16 +456,23 @@ class ReportViewModel(
                         it.copy(announcements = response.body()?.data.orEmpty(), isLoading = false)
                     }
                 } else {
+                    val serverError = parseErrorMessage(response.errorBody()?.string())
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = parseErrorMessage(response.errorBody()?.string(), "Gagal memuat pengumuman")
+                            errorMessage = serverError,
+                            errorMessageRes = if (serverError == null) R.string.error_load_announcements else null
                         )
                     }
                 }
             } catch (e: Exception) {
+                val reason = e.localizedMessage?.takeIf { it.isNotBlank() }
                 _uiState.update {
-                    it.copy(isLoading = false, errorMessage = "Koneksi bermasalah: ${e.localizedMessage}")
+                    it.copy(
+                        isLoading = false,
+                        errorMessageRes = if (reason != null) R.string.error_connection_issue else R.string.error_unknown,
+                        errorArg = reason
+                    )
                 }
             }
         }
@@ -386,7 +490,8 @@ class ReportViewModel(
         _uiState.update {
             it.copy(
                 savedLocalFiles = repository.getSavedLocalEvidences(),
-                successMessage = "Bukti laporan disimpan di: ${saved.name}"
+                successMessageRes = R.string.success_receipt_saved,
+                successArg = saved.name
             )
         }
     }
@@ -396,7 +501,16 @@ class ReportViewModel(
     }
 
     fun clearMessages() {
-        _uiState.update { it.copy(errorMessage = null, successMessage = null) }
+        _uiState.update {
+            it.copy(
+                errorMessage = null,
+                errorMessageRes = null,
+                errorArg = null,
+                successMessage = null,
+                successMessageRes = null,
+                successArg = null
+            )
+        }
     }
 
     private fun saveReceiptFile(
@@ -419,13 +533,13 @@ class ReportViewModel(
         return repository.saveReportReceiptLocally(reportId, content)
     }
 
-    private fun parseErrorMessage(rawError: String?, fallback: String): String {
-        if (rawError.isNullOrBlank()) return fallback
+    private fun parseErrorMessage(rawError: String?): String? {
+        if (rawError.isNullOrBlank()) return null
         return try {
             val json = JSONObject(rawError)
-            json.optString("message").takeIf { it.isNotBlank() } ?: fallback
+            json.optString("message").takeIf { it.isNotBlank() }
         } catch (_: Exception) {
-            fallback
+            null
         }
     }
 }
