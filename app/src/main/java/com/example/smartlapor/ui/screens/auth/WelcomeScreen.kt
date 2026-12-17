@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -26,12 +27,12 @@ fun WelcomeScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0A2A1A))
+            .background(ForestGreenDark)
     ) {
         // 1. Wallpaper Ilustrasi Lingkungan (Full-Screen)
         Image(
             painter = painterResource(id = R.drawable.bg_welcome),
-            contentDescription = "Ilustrasi lingkungan Smart Lapor",
+            contentDescription = stringResource(R.string.welcome_cd_illustration),
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
         )
@@ -45,8 +46,8 @@ fun WelcomeScreen(
                         colorStops = arrayOf(
                             0.0f to Color.Transparent,
                             0.52f to Color.Transparent,
-                            0.74f to Color(0xFF092517).copy(alpha = 0.85f),
-                            1.0f to Color(0xFF082014).copy(alpha = 0.98f)
+                            0.74f to ForestGreenDark.copy(alpha = 0.85f),
+                            1.0f to ForestGreenDark.copy(alpha = 0.98f)
                         )
                     )
                 )
@@ -63,7 +64,7 @@ fun WelcomeScreen(
             horizontalAlignment = Alignment.Start
         ) {
             Text(
-                text = "Selamat Datang di\nSmart Lapor",
+                text = stringResource(R.string.welcome_headline),
                 color = PureWhite,
                 fontSize = 30.sp,
                 fontWeight = FontWeight.Bold,
@@ -73,7 +74,7 @@ fun WelcomeScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
-                text = "Laporkan jalan rusak, tumpukan sampah, hingga saluran tersumbat di sekitar Anda dengan mudah. Pantau tindak lanjut petugas secara transparan demi lingkungan yang bersih dan aman.",
+                text = stringResource(R.string.welcome_body),
                 color = PureWhite.copy(alpha = 0.90f),
                 fontSize = 14.sp,
                 lineHeight = 21.sp
@@ -93,7 +94,7 @@ fun WelcomeScreen(
                     .height(54.dp)
             ) {
                 Text(
-                    text = "Get Started",
+                    text = stringResource(R.string.welcome_btn_get_started),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
