@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -49,6 +50,15 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
 
+    val errorText = when {
+        !uiState.errorMessage.isNullOrBlank() -> uiState.errorMessage
+        uiState.errorMessageRes != null && uiState.errorArg != null ->
+            stringResource(uiState.errorMessageRes!!, uiState.errorArg!!)
+        uiState.errorMessageRes != null ->
+            stringResource(uiState.errorMessageRes!!)
+        else -> null
+    }
+
     // Arahkan otomatis sesuai Role (Masyarakat / Admin) saat login berhasil
     LaunchedEffect(uiState.isSuccess, uiState.userRole) {
         if (uiState.isSuccess) {
@@ -65,7 +75,7 @@ fun LoginScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0A2215))
+            .background(ForestGreenDark)
     ) {
         // 1. Latar Penuh Wallpaper Ilustrasi Lingkungan
         Image(
@@ -82,10 +92,10 @@ fun LoginScreen(
                 .background(
                     brush = Brush.verticalGradient(
                         colorStops = arrayOf(
-                            0.0f to Color(0xFF0B2316).copy(alpha = 0.40f),
-                            0.38f to Color(0xFF0A2215).copy(alpha = 0.58f),
-                            0.68f to Color(0xFF092114).copy(alpha = 0.94f),
-                            1.0f to Color(0xFF081D12)
+                            0.0f to ForestGreenDark.copy(alpha = 0.40f),
+                            0.38f to ForestGreenDark.copy(alpha = 0.58f),
+                            0.68f to ForestGreenDark.copy(alpha = 0.94f),
+                            1.0f to ForestGreenDark
                         )
                     )
                 )
@@ -101,7 +111,7 @@ fun LoginScreen(
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Kembali",
+                contentDescription = stringResource(R.string.cd_back),
                 tint = PureWhite
             )
         }
@@ -130,7 +140,7 @@ fun LoginScreen(
 
             // Kartu Melayang (Floating Card)
             Surface(
-                color = Color(0xFFFAFBF9),
+                color = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(24.dp),
                 shadowElevation = 10.dp,
                 modifier = Modifier.fillMaxWidth()
@@ -142,7 +152,7 @@ fun LoginScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Masuk",
+                        text = stringResource(R.string.btn_login),
                         color = ForestGreenDark,
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold
@@ -151,17 +161,17 @@ fun LoginScreen(
                     Spacer(modifier = Modifier.height(20.dp))
 
                     // Pesan Error (jika validasi / server gagal)
-                    if (!uiState.errorMessage.isNullOrBlank()) {
+                    if (!errorText.isNullOrBlank()) {
                         Surface(
-                            color = Color(0xFFFDECEC),
+                            color = StatusRejectedBg,
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 14.dp)
                         ) {
                             Text(
-                                text = uiState.errorMessage ?: "",
-                                color = Color(0xFFB42318),
+                                text = errorText,
+                                color = StatusRejectedText,
                                 fontSize = 12.sp,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
                             )
@@ -173,9 +183,9 @@ fun LoginScreen(
                         value = email,
                         onValueChange = {
                             email = it
-                            if (uiState.errorMessage != null) authViewModel.clearError()
+                            if (errorText != null) authViewModel.clearError()
                         },
-                        placeholder = "Alamat Email",
+                        placeholder = stringResource(R.string.label_email),
                         leadingIcon = Icons.Outlined.Email,
                         keyboardType = KeyboardType.Email,
                         imeAction = ImeAction.Next
@@ -188,9 +198,9 @@ fun LoginScreen(
                         value = password,
                         onValueChange = {
                             password = it
-                            if (uiState.errorMessage != null) authViewModel.clearError()
+                            if (errorText != null) authViewModel.clearError()
                         },
-                        placeholder = "Kata Sandi",
+                        placeholder = stringResource(R.string.label_password),
                         leadingIcon = Icons.Outlined.Lock,
                         keyboardType = KeyboardType.Password,
                         imeAction = ImeAction.Done,
@@ -207,7 +217,7 @@ fun LoginScreen(
                                     } else {
                                         Icons.Outlined.Visibility
                                     },
-                                    contentDescription = "Tampilkan kata sandi",
+                                    contentDescription = stringResource(R.string.cd_toggle_password),
                                     tint = TextSecondary,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -238,7 +248,7 @@ fun LoginScreen(
                             )
                         } else {
                             Text(
-                                text = "Masuk",
+                                text = stringResource(R.string.btn_login),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -255,12 +265,12 @@ fun LoginScreen(
                 horizontalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = "Belum punya akun? ",
+                    text = stringResource(R.string.prompt_no_account_prefix),
                     color = PureWhite.copy(alpha = 0.85f),
                     fontSize = 13.sp
                 )
                 Text(
-                    text = "Daftar",
+                    text = stringResource(R.string.btn_register),
                     color = PureWhite,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
@@ -314,9 +324,9 @@ internal fun FloatingAuthTextField(
         ),
         shape = RoundedCornerShape(12.dp),
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = Color(0xFFEEF1EE),
-            unfocusedContainerColor = Color(0xFFEEF1EE),
-            disabledContainerColor = Color(0xFFEEF1EE),
+            focusedContainerColor = SageSurface.copy(alpha = 0.5f),
+            unfocusedContainerColor = SageSurface.copy(alpha = 0.5f),
+            disabledContainerColor = SageSurface.copy(alpha = 0.5f),
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
             disabledIndicatorColor = Color.Transparent,
