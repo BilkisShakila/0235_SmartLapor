@@ -1,18 +1,8 @@
 package com.example.smartlapor.ui.navigation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -20,12 +10,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.smartlapor.R
 import com.example.smartlapor.data.local.LocalEvidenceStorage
 import com.example.smartlapor.data.local.TokenManager
 import com.example.smartlapor.data.remote.RetrofitClient
 import com.example.smartlapor.data.repository.SmartLaporRepository
-import com.example.smartlapor.ui.components.EcoPrimaryButton
+import com.example.smartlapor.ui.screens.admin.AdminDashboardScreen
+import com.example.smartlapor.ui.screens.admin.ManageAnnouncementScreen
+import com.example.smartlapor.ui.screens.admin.ManageCategoryScreen
+import com.example.smartlapor.ui.screens.admin.ManageResponseScreen
+import com.example.smartlapor.ui.screens.admin.ManageUserScreen
 import com.example.smartlapor.ui.screens.auth.LoginScreen
 import com.example.smartlapor.ui.screens.auth.RegisterScreen
 import com.example.smartlapor.ui.screens.auth.SplashScreen
@@ -37,15 +30,21 @@ import com.example.smartlapor.ui.screens.user.ProfileScreen
 import com.example.smartlapor.ui.screens.user.ReportDetailScreen
 import com.example.smartlapor.ui.screens.user.ReportHistoryScreen
 import com.example.smartlapor.ui.screens.user.UserHomeScreen
-import com.example.smartlapor.ui.theme.CreamBackground
-import com.example.smartlapor.ui.theme.ForestGreenDark
-import com.example.smartlapor.ui.theme.TextSecondary
+import com.example.smartlapor.ui.viewmodel.AdminViewModel
+import com.example.smartlapor.ui.viewmodel.AdminViewModelFactory
 import com.example.smartlapor.ui.viewmodel.AuthViewModel
 import com.example.smartlapor.ui.viewmodel.AuthViewModelFactory
 import com.example.smartlapor.ui.viewmodel.ReportViewModel
 import com.example.smartlapor.ui.viewmodel.ReportViewModelFactory
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
+
+private object AdminRoutes {
+    const val MANAGE_RESPONSE = "admin_manage_response"
+    const val MANAGE_CATEGORY = "admin_manage_category"
+    const val MANAGE_ANNOUNCEMENT = "admin_manage_announcement"
+    const val MANAGE_USER = "admin_manage_user"
+}
 
 @Composable
 fun AppNavGraph(
@@ -68,12 +67,15 @@ fun AppNavGraph(
         )
     }
 
-    // ViewModel Autentikasi & Laporan
+    // ViewModel Autentikasi, Laporan, & Admin
     val authViewModel: AuthViewModel = viewModel(
         factory = AuthViewModelFactory(repository)
     )
     val reportViewModel: ReportViewModel = viewModel(
         factory = ReportViewModelFactory(repository)
+    )
+    val adminViewModel: AdminViewModel = viewModel(
+        factory = AdminViewModelFactory(repository)
     )
 
     // Helper pindah tab Bottom Navigation Masyarakat tanpa menumpuk backstack
@@ -214,11 +216,25 @@ fun AppNavGraph(
             )
         }
 
-        // 3. Role Admin (Tahap Berikutnya)
+        // 3. Role Admin: Dashboard & 4 Modul CRUDS
         composable(Screen.AdminDashboard.route) {
-            TempRoleLandingScreen(
-                roleTitle = stringResource(R.string.temp_admin_title),
-                subtitle = stringResource(R.string.temp_admin_subtitle),
+            AdminDashboardScreen(
+                reportViewModel = reportViewModel,
+                onReportClick = { reportId ->
+                    navController.navigate(Screen.ReportDetail.createRoute(reportId))
+                },
+                onNavigateToManageResponse = {
+                    navController.navigate(AdminRoutes.MANAGE_RESPONSE)
+                },
+                onNavigateToManageCategory = {
+                    navController.navigate(AdminRoutes.MANAGE_CATEGORY)
+                },
+                onNavigateToManageAnnouncement = {
+                    navController.navigate(AdminRoutes.MANAGE_ANNOUNCEMENT)
+                },
+                onNavigateToManageUser = {
+                    navController.navigate(AdminRoutes.MANAGE_USER)
+                },
                 onLogoutClick = {
                     authViewModel.logout {
                         navController.navigate(Screen.Login.route) {
@@ -228,41 +244,33 @@ fun AppNavGraph(
                 }
             )
         }
-    }
-}
 
-@Composable
-private fun TempRoleLandingScreen(
-    roleTitle: String,
-    subtitle: String,
-    onLogoutClick: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(CreamBackground)
-            .padding(28.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = roleTitle,
-            color = ForestGreenDark,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(10.dp))
-        Text(
-            text = subtitle,
-            color = TextSecondary,
-            fontSize = 14.sp,
-            textAlign = TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(28.dp))
-        EcoPrimaryButton(
-            text = stringResource(R.string.btn_logout),
-            onClick = onLogoutClick
-        )
+        composable(AdminRoutes.MANAGE_RESPONSE) {
+            ManageResponseScreen(
+                adminViewModel = adminViewModel,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(AdminRoutes.MANAGE_CATEGORY) {
+            ManageCategoryScreen(
+                adminViewModel = adminViewModel,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(AdminRoutes.MANAGE_ANNOUNCEMENT) {
+            ManageAnnouncementScreen(
+                adminViewModel = adminViewModel,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(AdminRoutes.MANAGE_USER) {
+            ManageUserScreen(
+                adminViewModel = adminViewModel,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
     }
 }
