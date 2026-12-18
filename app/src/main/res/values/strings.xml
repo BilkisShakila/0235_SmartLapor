@@ -193,13 +193,114 @@
     <!-- Tambahan untuk LoginScreen  -->
     <string name="prompt_no_account_prefix">Belum punya akun? </string>
 
-    <!-- Tambahan sementara untuk TempRoleLandingScreen (Bebas Hardcode) -->
+    <!-- Tambahan sementara untuk TempRoleLandingScreen  -->
     <string name="temp_admin_title">Dashboard Admin (Petugas)</string>
     <string name="temp_admin_subtitle">Login berhasil! Sesi JWT tersimpan sebagai Admin.</string>
 
-    <!-- Tambahan untuk CommonComponents (Bebas Hardcode) -->
+    <!-- Tambahan untuk CommonComponents -->
     <string name="btn_hide_password">Tutup</string>
     <string name="btn_show_password">Lihat</string>
     <string name="cd_search">Cari</string>
     <string name="btn_confirm_default">Ya, Lanjutkan</string>
+
+    <!-- Tambahan untuk EditReportScreen -->
+    <string name="edit_report_title">Edit Laporan</string>
+    <string name="edit_report_photo_label">Foto Bukti</string>
+    <string name="edit_report_change_photo">Ganti Foto Bukti</string>
+    <string name="edit_report_save_btn">Simpan Perubahan</string>
+    <string name="edit_report_no_photo">Belum ada foto bukti</string>
+    <string name="label_report_description">Deskripsi Laporan</string>
+
+    <!-- Tambahan untuk AdminDashboardScreen  -->
+    <string name="admin_menu_title">Menu Pengelolaan</string>
+    <string name="admin_menu_reports">Kelola Tanggapan</string>
+    <string name="admin_menu_categories">Kelola Kategori</string>
+    <string name="admin_menu_announcements">Kelola Pengumuman</string>
+    <string name="admin_menu_users">Kelola Pengguna</string>
+    <string name="admin_recent_reports">Laporan Terbaru</string>
+    <string name="admin_empty_reports">Belum ada laporan masuk.</string>
+    <string name="admin_stat_total">Total</string>
+
+    <!-- ManageResponseScreen -->
+    <string name="admin_res_title">Kelola Tanggapan</string>
+    <string name="admin_res_back">Kembali</string>
+    <string name="admin_res_add">Tambah Tanggapan</string>
+    <string name="admin_res_edit">Ubah Tanggapan</string>
+    <string name="admin_res_delete">Hapus Tanggapan</string>
+    <string name="admin_res_search_hint">Cari tanggapan atau ID laporan...</string>
+    <string name="admin_res_empty">Belum ada tanggapan petugas.</string>
+    <string name="admin_res_not_found">Tanggapan tidak ditemukan.</string>
+    <string name="admin_res_report_badge">Laporan #%1$d</string>
+    <string name="admin_res_delete_confirm">Yakin ingin menghapus tanggapan untuk Laporan #%1$d?</string>
+    <string name="admin_res_btn_confirm_delete">Ya, Hapus</string>
+    <string name="admin_res_btn_cancel">Batal</string>
+    <string name="admin_res_btn_save">Simpan</string>
+    <string name="admin_res_btn_saving">Menyimpan...</string>
+    <string name="admin_res_label_report_id">ID Laporan</string>
+    <string name="admin_res_label_content">Isi Tanggapan</string>
+    <string name="admin_res_err_report_id">ID Laporan harus berupa angka valid</string>
+    <string name="admin_res_err_content_empty">Tanggapan wajib diisi</string>
+
+    <!-- ManageCategoryScreen -->
+    <string name="admin_cat_title">Kelola Kategori</string>
+    <string name="admin_cat_back">Kembali</string>
+    <string name="admin_cat_add">Tambah Kategori</string>
+    <string name="admin_cat_edit">Ubah Kategori</string>
+    <string name="admin_cat_delete">Hapus Kategori</string>
+    <string name="admin_cat_search_hint">Cari nama kategori...</string>
+    <string name="admin_cat_empty">Belum ada kategori masalah.</string>
+    <string name="admin_cat_not_found">Kategori tidak ditemukan.</string>
+    <string name="admin_cat_delete_confirm">Yakin ingin menghapus kategori \"%1$s\"?</string>
+    <string name="admin_cat_btn_confirm_delete">Ya, Hapus</string>
+    <string name="admin_cat_btn_cancel">Batal</string>
+    <string name="admin_cat_btn_save">Simpan</string>
+    <string name="admin_cat_btn_saving">Menyimpan...</string>
+    <string name="admin_cat_label_name">Nama Kategori</string>
+    <string name="admin_cat_label_desc">Deskripsi Singkat (Opsional)</string>
+    <string name="admin_cat_err_name_empty">Nama kategori wajib diisi</string>
+
+    <!-- ManageAnnouncementScreen  -->
+    <string name="admin_ann_title">Kelola Pengumuman</string>
+    <string name="admin_ann_back">Kembali</string>
+    <string name="admin_ann_add">Tambah Pengumuman</string>
+    <string name="admin_ann_edit">Ubah Pengumuman</string>
+    <string name="admin_ann_delete">Hapus Pengumuman</string>
+    <string name="admin_ann_search_hint">Cari judul atau isi pengumuman...</string>
+    <string name="admin_ann_empty">Belum ada pengumuman lingkungan.</string>
+    <string name="admin_ann_not_found">Pengumuman tidak ditemukan.</string>
+    <string name="admin_ann_delete_confirm">Yakin ingin menghapus pengumuman \"%1$s\"?</string>
+    <string name="admin_ann_btn_confirm_delete">Ya, Hapus</string>
+    <string name="admin_ann_btn_cancel">Batal</string>
+    <string name="admin_ann_btn_save">Simpan</string>
+    <string name="admin_ann_btn_saving">Menyimpan...</string>
+    <string name="admin_ann_label_title">Judul Pengumuman</string>
+    <string name="admin_ann_label_content">Isi Pengumuman</string>
+    <string name="admin_ann_label_date">Tanggal Terbit (YYYY-MM-DD, Opsional)</string>
+    <string name="admin_ann_err_empty">Judul dan isi pengumuman wajib diisi</string>
+
+    <!-- ManageUserScreen  -->
+    <string name="admin_usr_title">Kelola Pengguna</string>
+    <string name="admin_usr_back">Kembali</string>
+    <string name="admin_usr_add">Tambah Pengguna</string>
+    <string name="admin_usr_edit">Ubah Pengguna</string>
+    <string name="admin_usr_delete">Hapus Pengguna</string>
+    <string name="admin_usr_search_hint">Cari nama atau email pengguna...</string>
+    <string name="admin_usr_empty">Belum ada data pengguna.</string>
+    <string name="admin_usr_not_found">Pengguna tidak ditemukan.</string>
+    <string name="admin_usr_delete_confirm">Yakin ingin menghapus akun \"%1$s\"?</string>
+    <string name="admin_usr_btn_confirm_delete">Ya, Hapus</string>
+    <string name="admin_usr_btn_cancel">Batal</string>
+    <string name="admin_usr_btn_save">Simpan</string>
+    <string name="admin_usr_btn_saving">Menyimpan...</string>
+    <string name="admin_usr_label_name">Nama Lengkap</string>
+    <string name="admin_usr_label_email">Email</string>
+    <string name="admin_usr_label_password">Kata Sandi</string>
+    <string name="admin_usr_label_password_optional">Kata Sandi Baru (Opsional)</string>
+    <string name="admin_usr_label_role">Peran (Role)</string>
+    <string name="admin_usr_role_user">Masyarakat</string>
+    <string name="admin_usr_role_admin">Admin</string>
+    <string name="admin_usr_err_empty">Nama dan email wajib diisi</string>
+    <string name="admin_usr_err_email_invalid">Format email tidak valid</string>
+    <string name="admin_usr_err_password_empty">Kata sandi wajib diisi untuk akun baru</string>
 </resources>
+
