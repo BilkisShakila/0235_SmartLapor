@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -19,6 +20,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.smartlapor.R
 import com.example.smartlapor.data.local.LocalEvidenceStorage
 import com.example.smartlapor.data.local.TokenManager
 import com.example.smartlapor.data.remote.RetrofitClient
@@ -30,6 +32,7 @@ import com.example.smartlapor.ui.screens.auth.SplashScreen
 import com.example.smartlapor.ui.screens.auth.WelcomeScreen
 import com.example.smartlapor.ui.screens.user.AnnouncementsScreen
 import com.example.smartlapor.ui.screens.user.CreateReportScreen
+import com.example.smartlapor.ui.screens.user.EditReportScreen
 import com.example.smartlapor.ui.screens.user.ProfileScreen
 import com.example.smartlapor.ui.screens.user.ReportDetailScreen
 import com.example.smartlapor.ui.screens.user.ReportHistoryScreen
@@ -193,16 +196,29 @@ fun AppNavGraph(
                 reportViewModel = reportViewModel,
                 onNavigateBack = { navController.popBackStack() },
                 onEditClick = { editReportId ->
-                    // TODO: Sambungkan ke EditReportScreen saat layar selesai dibuat
+                    navController.navigate(Screen.EditReport.createRoute(editReportId))
                 }
+            )
+        }
+
+        composable(
+            route = Screen.EditReport.route,
+            arguments = listOf(navArgument("reportId") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val reportId = backStackEntry.arguments?.getInt("reportId") ?: 0
+            EditReportScreen(
+                reportId = reportId,
+                reportViewModel = reportViewModel,
+                onNavigateBack = { navController.popBackStack() },
+                onReportUpdated = { navController.popBackStack() }
             )
         }
 
         // 3. Role Admin (Tahap Berikutnya)
         composable(Screen.AdminDashboard.route) {
             TempRoleLandingScreen(
-                roleTitle = "Dashboard Admin (Petugas)",
-                subtitle = "Login berhasil! Sesi JWT tersimpan sebagai Admin.",
+                roleTitle = stringResource(R.string.temp_admin_title),
+                subtitle = stringResource(R.string.temp_admin_subtitle),
                 onLogoutClick = {
                     authViewModel.logout {
                         navController.navigate(Screen.Login.route) {
@@ -245,7 +261,7 @@ private fun TempRoleLandingScreen(
         )
         Spacer(modifier = Modifier.height(28.dp))
         EcoPrimaryButton(
-            text = "Keluar (Logout)",
+            text = stringResource(R.string.btn_logout),
             onClick = onLogoutClick
         )
     }
