@@ -124,9 +124,74 @@ class SmartLaporRepository(
     suspend fun deleteReport(reportId: Int): Response<MessageResponse> =
         apiService.deleteReport(reportId)
 
-    // --- Pengumuman ---
+    // --- ADMIN: Ubah Status Laporan (SRS Bab 3.2) ---
+    suspend fun updateReportStatus(
+        reportId: Int,
+        request: UpdateReportStatusRequest
+    ): Response<ApiResponse<Report>> = apiService.updateReportStatus(reportId, request)
+
+    // --- Pengumuman (User & Admin CRUDS - SRS Bab 3.6) ---
     suspend fun getAnnouncements(search: String? = null): Response<ApiResponse<List<Announcement>>> =
         apiService.getAnnouncements(search = search?.takeIf { it.isNotBlank() })
+
+    suspend fun createAnnouncement(request: AnnouncementRequest): Response<ApiResponse<Announcement>> =
+        apiService.createAnnouncement(request)
+
+    suspend fun updateAnnouncement(
+        announcementId: Int,
+        request: AnnouncementRequest
+    ): Response<ApiResponse<Announcement>> = apiService.updateAnnouncement(announcementId, request)
+
+    suspend fun deleteAnnouncement(announcementId: Int): Response<MessageResponse> =
+        apiService.deleteAnnouncement(announcementId)
+
+    // --- ADMIN: CRUDS Tanggapan (SRS Bab 3.3) ---
+    suspend fun getResponses(search: String? = null): Response<ApiResponse<List<ReportResponse>>> =
+        apiService.getResponses(search = search?.takeIf { it.isNotBlank() })
+
+    suspend fun getResponseDetail(responseId: Int): Response<ApiResponse<ReportResponse>> =
+        apiService.getResponseDetail(responseId)
+
+    suspend fun createResponse(request: ResponseRequest): Response<ApiResponse<ReportResponse>> =
+        apiService.createResponse(request)
+
+    suspend fun updateResponse(
+        responseId: Int,
+        request: ResponseRequest
+    ): Response<ApiResponse<ReportResponse>> = apiService.updateResponse(responseId, request)
+
+    suspend fun deleteResponse(responseId: Int): Response<MessageResponse> =
+        apiService.deleteResponse(responseId)
+
+    // --- ADMIN: CRUDS Kategori (SRS Bab 3.4) ---
+    suspend fun getCategories(search: String? = null): Response<ApiResponse<List<Category>>> =
+        apiService.getCategories(search = search?.takeIf { it.isNotBlank() })
+
+    suspend fun createCategory(request: CategoryRequest): Response<ApiResponse<Category>> =
+        apiService.createCategory(request)
+
+    suspend fun updateCategory(
+        categoryId: Int,
+        request: CategoryRequest
+    ): Response<ApiResponse<Category>> = apiService.updateCategory(categoryId, request)
+
+    suspend fun deleteCategory(categoryId: Int): Response<MessageResponse> =
+        apiService.deleteCategory(categoryId)
+
+    // --- ADMIN: CRUDS Pengguna (SRS Bab 3.5) ---
+    suspend fun getUsers(search: String? = null): Response<ApiResponse<List<User>>> =
+        apiService.getUsers(search = search?.takeIf { it.isNotBlank() })
+
+    suspend fun createUser(request: AdminUserRequest): Response<ApiResponse<User>> =
+        apiService.createUser(request)
+
+    suspend fun updateUser(
+        userId: Int,
+        request: AdminUserRequest
+    ): Response<ApiResponse<User>> = apiService.updateUser(userId, request)
+
+    suspend fun deleteUser(userId: Int): Response<MessageResponse> =
+        apiService.deleteUser(userId)
 
     // --- Local File Storage (SRS REQ-REP-07) ---
     fun saveEvidenceImageLocally(uri: Uri): File? =
