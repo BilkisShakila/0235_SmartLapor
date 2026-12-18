@@ -50,10 +50,104 @@ interface ApiService {
     @DELETE("api/reports/{id}")
     suspend fun deleteReport(@Path("id") reportId: Int): Response<MessageResponse>
 
-    // 3. Pengumuman Lingkungan
+    // --- ADMIN: Ubah Status Laporan (SRS Bab 3.2) ---
+    @PATCH("api/reports/{id}/status")
+    suspend fun updateReportStatus(
+        @Path("id") reportId: Int,
+        @Body request: UpdateReportStatusRequest
+    ): Response<ApiResponse<Report>>
+
+    // 3. Pengumuman Lingkungan (User & Admin CRUDS - SRS Bab 3.6)
     @GET("api/announcements")
     suspend fun getAnnouncements(
         @Query("search") search: String? = null,
         @Query("is_active") isActive: Boolean? = true
     ): Response<ApiResponse<List<Announcement>>>
+
+    @POST("api/announcements")
+    suspend fun createAnnouncement(
+        @Body request: AnnouncementRequest
+    ): Response<ApiResponse<Announcement>>
+
+    @PUT("api/announcements/{id}")
+    suspend fun updateAnnouncement(
+        @Path("id") announcementId: Int,
+        @Body request: AnnouncementRequest
+    ): Response<ApiResponse<Announcement>>
+
+    @DELETE("api/announcements/{id}")
+    suspend fun deleteAnnouncement(
+        @Path("id") announcementId: Int
+    ): Response<MessageResponse>
+
+    // 4. ADMIN: CRUDS Tanggapan (SRS Bab 3.3)
+    @GET("api/responses")
+    suspend fun getResponses(
+        @Query("search") search: String? = null
+    ): Response<ApiResponse<List<ReportResponse>>>
+
+    @GET("api/responses/{id}")
+    suspend fun getResponseDetail(
+        @Path("id") responseId: Int
+    ): Response<ApiResponse<ReportResponse>>
+
+    @POST("api/responses")
+    suspend fun createResponse(
+        @Body request: ResponseRequest
+    ): Response<ApiResponse<ReportResponse>>
+
+    @PUT("api/responses/{id}")
+    suspend fun updateResponse(
+        @Path("id") responseId: Int,
+        @Body request: ResponseRequest
+    ): Response<ApiResponse<ReportResponse>>
+
+    @DELETE("api/responses/{id}")
+    suspend fun deleteResponse(
+        @Path("id") responseId: Int
+    ): Response<MessageResponse>
+
+    // 5. ADMIN: CRUDS Kategori (SRS Bab 3.4)
+    @GET("api/categories")
+    suspend fun getCategories(
+        @Query("search") search: String? = null
+    ): Response<ApiResponse<List<Category>>>
+
+    @POST("api/categories")
+    suspend fun createCategory(
+        @Body request: CategoryRequest
+    ): Response<ApiResponse<Category>>
+
+    @PUT("api/categories/{id}")
+    suspend fun updateCategory(
+        @Path("id") categoryId: Int,
+        @Body request: CategoryRequest
+    ): Response<ApiResponse<Category>>
+
+    @DELETE("api/categories/{id}")
+    suspend fun deleteCategory(
+        @Path("id") categoryId: Int
+    ): Response<MessageResponse>
+
+    // 6. ADMIN: CRUDS Pengguna (SRS Bab 3.5)
+    @GET("api/users")
+    suspend fun getUsers(
+        @Query("search") search: String? = null
+    ): Response<ApiResponse<List<User>>>
+
+    @POST("api/users")
+    suspend fun createUser(
+        @Body request: AdminUserRequest
+    ): Response<ApiResponse<User>>
+
+    @PUT("api/users/{id}")
+    suspend fun updateUser(
+        @Path("id") userId: Int,
+        @Body request: AdminUserRequest
+    ): Response<ApiResponse<User>>
+
+    @DELETE("api/users/{id}")
+    suspend fun deleteUser(
+        @Path("id") userId: Int
+    ): Response<MessageResponse>
 }
