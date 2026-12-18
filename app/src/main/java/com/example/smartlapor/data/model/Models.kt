@@ -123,3 +123,47 @@ data class Announcement(
     @SerializedName("is_active")
     val isActive: Boolean = true
 )
+
+// Model Kategori Masalah Lingkungan (SRS Bab 3.4)
+data class Category(
+    @SerializedName(value = "category_id", alternate = ["id"])
+    val id: Int = 0,
+    val name: String = "",
+    val description: String? = null
+)
+
+data class CategoryRequest(
+    val name: String,
+    val description: String? = null
+)
+
+// Request Tanggapan Admin (SRS Bab 3.3)
+data class ResponseRequest(
+    @SerializedName("report_id")
+    val reportId: Int,
+    @SerializedName(value = "content", alternate = ["message"])
+    val content: String
+)
+
+// Request Ubah Status Laporan Admin (SRS Bab 3.2)
+data class UpdateReportStatusRequest(
+    val status: String,
+    val note: String? = null
+)
+
+// Request CRUD Pengguna Admin (SRS Bab 3.5)
+data class AdminUserRequest(
+    val name: String,
+    val email: String,
+    val password: String? = null,
+    val phone: String? = null,
+    val role: String = "user"
+)
+
+// Request CRUD Pengumuman Admin (SRS Bab 3.6)
+data class AnnouncementRequest(
+    val title: String,
+    val content: String,
+    @SerializedName("publish_date")
+    val publishDate: String? = null
+)
