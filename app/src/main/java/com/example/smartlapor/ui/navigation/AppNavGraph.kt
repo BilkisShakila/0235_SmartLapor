@@ -44,6 +44,8 @@ private object AdminRoutes {
     const val MANAGE_CATEGORY = "admin_manage_category"
     const val MANAGE_ANNOUNCEMENT = "admin_manage_announcement"
     const val MANAGE_USER = "admin_manage_user"
+    const val ADMIN_REPORT_DETAIL = "admin_report_detail/{reportId}"
+    fun adminReportDetail(reportId: Int) = "admin_report_detail/$reportId"
 }
 
 @Composable
@@ -216,12 +218,12 @@ fun AppNavGraph(
             )
         }
 
-        // 3. Role Admin: Dashboard & 4 Modul CRUDS
+        // 3. Role Admin: Dashboard, Verifikasi Status Laporan, & 4 Modul CRUDS
         composable(Screen.AdminDashboard.route) {
             AdminDashboardScreen(
                 reportViewModel = reportViewModel,
                 onReportClick = { reportId ->
-                    navController.navigate(Screen.ReportDetail.createRoute(reportId))
+                    navController.navigate(AdminRoutes.adminReportDetail(reportId))
                 },
                 onNavigateToManageResponse = {
                     navController.navigate(AdminRoutes.MANAGE_RESPONSE)
@@ -270,6 +272,21 @@ fun AppNavGraph(
             ManageUserScreen(
                 adminViewModel = adminViewModel,
                 onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(
+            route = AdminRoutes.ADMIN_REPORT_DETAIL,
+            arguments = listOf(navArgument("reportId") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val reportId = backStackEntry.arguments?.getInt("reportId") ?: 0
+            ReportDetailScreen(
+                reportId = reportId,
+                reportViewModel = reportViewModel,
+                onNavigateBack = { navController.popBackStack() },
+                onEditClick = {},
+                isAdmin = true,
+                adminViewModel = adminViewModel
             )
         }
     }
