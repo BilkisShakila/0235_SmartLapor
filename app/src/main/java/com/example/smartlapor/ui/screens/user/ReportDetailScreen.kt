@@ -33,6 +33,7 @@ import com.example.smartlapor.R
 import com.example.smartlapor.data.model.Report
 import com.example.smartlapor.data.model.ReportResponse
 import com.example.smartlapor.ui.theme.*
+import com.example.smartlapor.ui.viewmodel.AdminViewModel
 import com.example.smartlapor.ui.viewmodel.ReportViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -44,9 +45,12 @@ fun ReportDetailScreen(
     reportId: Int,
     reportViewModel: ReportViewModel,
     onNavigateBack: () -> Unit,
-    onEditClick: (Int) -> Unit
+    onEditClick: (Int) -> Unit,
+    isAdmin: Boolean = false,
+    adminViewModel: AdminViewModel? = null
 ) {
     val uiState by reportViewModel.uiState.collectAsState()
+    val adminUiState = adminViewModel?.uiState?.collectAsState()?.value
     val snackbarHostState = remember { SnackbarHostState() }
     var showDeleteDialog by remember { mutableStateOf(false) }
 
@@ -65,6 +69,17 @@ fun ReportDetailScreen(
         uiState.errorMessage?.let { msg ->
             snackbarHostState.showSnackbar(msg)
             reportViewModel.clearMessages()
+        }
+    }
+
+    LaunchedEffect(adminUiState?.successMessage, adminUiState?.errorMessage) {
+        adminUiState?.successMessage?.let { msg ->
+            snackbarHostState.showSnackbar(msg)
+            adminViewModel?.clearMessages()
+        }
+        adminUiState?.errorMessage?.let { msg ->
+            snackbarHostState.showSnackbar(msg)
+            adminViewModel?.clearMessages()
         }
     }
 
@@ -198,7 +213,27 @@ fun ReportDetailScreen(
                         ReportMainInfoCard(report = report)
                     }
 
-                    // 3. Tombol Aksi (Simpan Bukti, serta Ubah & Hapus jika status pending)
+                    // 3. Panel Verifikasi & Ubah Status (Khusus Admin - SRS REQ-REP-04)
+                    if (isAdmin && adminViewModel != null) {
+                        item {
+                            AdminStatusVerificationCard(
+                                currentStatus = report.status,
+                                isSubmitting = adminUiState?.isSubmitting == true,
+                                onUpdateStatus = { newStatus, note ->
+                                    adminViewModel.updateReportStatus(
+                                        reportId = report.reportId,
+                                        status = newStatus,
+                                        note = note
+                                    ) {
+                                        reportViewModel.loadReportDetail(reportId)
+                                        reportViewModel.loadFilteredReports()
+                                    }
+                                }
+                            )
+                        }
+                    }
+
+                    // 4. Tombol Aksi Masyarakat (Simpan Bukti, serta Ubah & Hapus jika status pending)
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             OutlinedButton(
@@ -224,7 +259,7 @@ fun ReportDetailScreen(
                                 )
                             }
 
-                            if (report.status.equals("pending", ignoreCase = true)) {
+                            if (!isAdmin && report.status.equals("pending", ignoreCase = true)) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -277,7 +312,7 @@ fun ReportDetailScreen(
                         }
                     }
 
-                    // 4. Judul Bagian Tanggapan Petugas
+                    // 5. Judul Bagian Tanggapan Petugas
                     item {
                         Text(
                             text = stringResource(R.string.section_officer_response),
@@ -288,7 +323,7 @@ fun ReportDetailScreen(
                         )
                     }
 
-                    // 5. Daftar Tanggapan Petugas
+                    // 6. Daftar Tanggapan Petugas
                     if (uiState.selectedReportResponses.isEmpty()) {
                         item {
                             Surface(
@@ -314,6 +349,112 @@ fun ReportDetailScreen(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AdminStatusVerificationCard(
+    currentStatus: String,
+    isSubmitting: Boolean,
+    onUpdateStatus: (status: String, note: String?) -> Unit
+) {
+    val normalizedCurrent = when (currentStatus.lowercase()) {
+        "in_progress", "process", "diproses" -> "process"
+        "resolved", "done", "selesai" -> "done"
+        else -> ""
+    }
+    var selectedStatus by remember(currentStatus) { mutableStateOf(normalizedCurrent) }
+    var noteText by remember { mutableStateOf("") }
+    var showSelectionError by remember { mutableStateOf(false) }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.admin_status_section_title),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                color = ForestGreenDark
+            )
+
+            Text(
+                text = stringResource(R.string.admin_status_label_select),
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FilterChip(
+                    selected = selectedStatus == "process",
+                    onClick = {
+                        selectedStatus = "process"
+                        showSelectionError = false
+                    },
+                    label = { Text(stringResource(R.string.status_in_progress)) }
+                )
+                FilterChip(
+                    selected = selectedStatus == "done",
+                    onClick = {
+                        selectedStatus = "done"
+                        showSelectionError = false
+                    },
+                    label = { Text(stringResource(R.string.status_resolved)) }
+                )
+            }
+
+            OutlinedTextField(
+                value = noteText,
+                onValueChange = { noteText = it },
+                label = { Text(stringResource(R.string.admin_status_label_note)) },
+                minLines = 2,
+                maxLines = 4,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            if (showSelectionError) {
+                Text(
+                    text = stringResource(R.string.admin_status_err_select),
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 12.sp
+                )
+            }
+
+            Button(
+                onClick = {
+                    if (selectedStatus.isBlank()) {
+                        showSelectionError = true
+                    } else {
+                        onUpdateStatus(
+                            selectedStatus,
+                            noteText.trim().takeIf { it.isNotBlank() }
+                        )
+                    }
+                },
+                enabled = !isSubmitting,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(46.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = ForestGreenDark)
+            ) {
+                Text(
+                    text = if (isSubmitting) {
+                        stringResource(R.string.admin_status_btn_saving)
+                    } else {
+                        stringResource(R.string.admin_status_btn_save)
+                    },
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
     }
@@ -365,17 +506,17 @@ private fun DetailEvidenceImage(photoPath: String?) {
 @Composable
 private fun ReportMainInfoCard(report: Report) {
     val (statusLabelRes, statusBg, statusText) = when (report.status.lowercase()) {
-        "process" -> Triple(
+        "process", "in_progress", "diproses" -> Triple(
             R.string.status_in_progress,
             MaterialTheme.colorScheme.primaryContainer,
             MaterialTheme.colorScheme.onPrimaryContainer
         )
-        "done" -> Triple(
+        "done", "resolved", "selesai" -> Triple(
             R.string.status_resolved,
             SageSurface,
             ForestGreenDark
         )
-        "rejected" -> Triple(
+        "rejected", "ditolak" -> Triple(
             R.string.status_rejected,
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer
