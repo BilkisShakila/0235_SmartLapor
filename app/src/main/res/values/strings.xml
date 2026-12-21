@@ -310,5 +310,7 @@
     <string name="admin_status_btn_save">Simpan Status</string>
     <string name="admin_status_btn_saving">Menyimpan...</string>
     <string name="admin_status_err_select">Pilih status baru terlebih dahulu</string>
+
+    <string name="admin_status_err_note_empty">Catatan tindak lanjut wajib diisi.</string>
 </resources>
 
