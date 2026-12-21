@@ -221,12 +221,13 @@ fun ReportDetailScreen(
                             AdminStatusVerificationCard(
                                 currentStatus = report.status,
                                 isSubmitting = adminUiState?.isSubmitting == true,
-                                onUpdateStatus = { newStatus, note ->
+                                onUpdateStatus = { newStatus, note, onSuccess ->
                                     adminViewModel.updateReportStatus(
                                         reportId = report.reportId,
                                         status = newStatus,
                                         note = note
                                     ) {
+                                        onSuccess()
                                         reportViewModel.loadReportDetail(reportId)
                                         reportViewModel.loadFilteredReports()
                                     }
@@ -360,7 +361,7 @@ fun ReportDetailScreen(
 private fun AdminStatusVerificationCard(
     currentStatus: String,
     isSubmitting: Boolean,
-    onUpdateStatus: (status: String, note: String?) -> Unit
+    onUpdateStatus: (status: String, note: String, onSuccess: () -> Unit) -> Unit
 ) {
     val normalizedCurrent = when (currentStatus.lowercase()) {
         "in_progress", "process", "diproses" -> "process"
@@ -370,6 +371,7 @@ private fun AdminStatusVerificationCard(
     var selectedStatus by remember(currentStatus) { mutableStateOf(normalizedCurrent) }
     var noteText by remember { mutableStateOf("") }
     var showSelectionError by remember { mutableStateOf(false) }
+    var showNoteError by remember { mutableStateOf(false) }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -413,16 +415,6 @@ private fun AdminStatusVerificationCard(
                 )
             }
 
-            OutlinedTextField(
-                value = noteText,
-                onValueChange = { noteText = it },
-                label = { Text(stringResource(R.string.admin_status_label_note)) },
-                minLines = 2,
-                maxLines = 4,
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
-            )
-
             if (showSelectionError) {
                 Text(
                     text = stringResource(R.string.admin_status_err_select),
@@ -431,15 +423,49 @@ private fun AdminStatusVerificationCard(
                 )
             }
 
+            OutlinedTextField(
+                value = noteText,
+                onValueChange = {
+                    noteText = it
+                    if (showNoteError && it.isNotBlank()) {
+                        showNoteError = false
+                    }
+                },
+                label = { Text(stringResource(R.string.admin_status_label_note)) },
+                isError = showNoteError,
+                supportingText = if (showNoteError) {
+                    {
+                        Text(
+                            text = stringResource(R.string.admin_status_err_note_empty),
+                            color = MaterialTheme.colorScheme.error,
+                            fontSize = 12.sp
+                        )
+                    }
+                } else {
+                    null
+                },
+                minLines = 2,
+                maxLines = 4,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+
             Button(
                 onClick = {
-                    if (selectedStatus.isBlank()) {
-                        showSelectionError = true
-                    } else {
+                    val isStatusValid = selectedStatus.isNotBlank()
+                    val isNoteValid = noteText.trim().isNotBlank()
+                    showSelectionError = !isStatusValid
+                    showNoteError = !isNoteValid
+
+                    if (isStatusValid && isNoteValid) {
                         onUpdateStatus(
                             selectedStatus,
-                            noteText.trim().takeIf { it.isNotBlank() }
-                        )
+                            noteText.trim()
+                        ) {
+                            noteText = ""
+                            showSelectionError = false
+                            showNoteError = false
+                        }
                     }
                 },
                 enabled = !isSubmitting,
