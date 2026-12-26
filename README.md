@@ -16,7 +16,7 @@
 - **Nama:** Bilkis Aqilatusshakila
 - **NIM:** 20240140235
 
-**Navigasi:** [SRS Revision History](#-srs-revision-history) | [Week 1](#-week-1) | [Week 2](#-week-2) | [Week 3](#-week-3) | [Week 4](#-week-4) | [Week 5](#-week-5) | [Week 6](#-week-6)
+**Navigasi:** [SRS Revision History](#-srs-revision-history) | [Week 1](#-week-1) | [Week 2](#-week-2) | [Week 3](#-week-3) | [Week 4](#-week-4) | [Week 5](#-week-5) | [Week 6](#-week-6) | [Week 7](#-week-7) 
 
 ## 📄 SRS Revision History
 Riwayat revisi dokumen *Software Requirement Specification* (SRS) proyek **Smart Lapor**:
@@ -214,3 +214,12 @@ Pada Week 6, pengerjaan proyek **Smart Lapor** berfokus pada penerapan sistem de
 | 29 | `b235439` | `Add ReportDetailScreen composable for viewing report details and officer responses` |
 | 30 | `9594f01` | `Add ProfileScreen composable for user profile, local files, and logout functionality` |
 | 31 | `c772f0e` | `Integrate ReportHistory, Announcements, Profile, and ReportDetail screens in AppNavGraph` |
+
+## 📌 Week 7
+### Ringkasan Eksekutif Week 7
+* **Keamanan & Validasi Autentikasi serta Pengguna** (`4247d13`): Pengetatan validasi input (`.trim()`, format email, validasi password, ID positif) dan proteksi anti-IDOR pada `authController.js` serta `userController.js`.
+* **Validasi Laporan & Ubah Status Admin** (`e0aa07b`): Penambahan validasi input laporan dan endpoint `PATCH /api/reports/:id/status` khusus Admin yang otomatis sinkron dengan tabel tanggapan (`reportController.js`, `reportRoutes.js`).
+* **Validasi & Detail Tanggapan** (`39b5fe2`): Penambahan validasi input tanggapan serta endpoint `GET /api/responses/:id` dengan pembatasan hak akses untuk Admin dan pemilik laporan terkait (`responseController.js`, `responseRoutes.js`).
+* **Perbaikan Modul Pengumuman** (`bd6cf77`): Perbaikan filter pengumuman aktif (`?is_active=`) dan validasi input pada `announcementController.js`.
+* **Implementasi Modul Kategori (`REQ-CAT`)** (`27eab9d`, `b9736da`): Pembuatan model `Category` dan registrasi di `models/index.js`, serta implementasi penuh CRUDS kategori (`/api/categories`), pencarian `?search=`, dan validasi nama duplikat *case-insensitive* (`categoryController.js`, `categoryRoutes.js`).
+* **Registrasi Route & Error Handling Server** (`c649255`): Pendaftaran route `/api/categories`, sinkronisasi 5 tabel database, handler `404` JSON, serta global error handler pada `server.js`.
