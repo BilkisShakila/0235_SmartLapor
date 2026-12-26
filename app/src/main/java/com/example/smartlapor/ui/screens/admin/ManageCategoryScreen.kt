@@ -3,7 +3,9 @@ package com.example.smartlapor.ui.screens.admin
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -23,6 +25,7 @@ import com.example.smartlapor.R
 import com.example.smartlapor.data.model.Category
 import com.example.smartlapor.ui.theme.*
 import com.example.smartlapor.ui.viewmodel.AdminViewModel
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,8 +42,11 @@ fun ManageCategoryScreen(
 
     val snackbarHostState = remember { SnackbarHostState() }
 
-    LaunchedEffect(Unit) {
-        adminViewModel.loadCategories()
+    LaunchedEffect(searchQuery) {
+        if (searchQuery.isNotEmpty()) {
+            delay(300)
+        }
+        adminViewModel.loadCategories(searchQuery.trim())
     }
 
     LaunchedEffect(uiState.successMessage, uiState.errorMessage) {
@@ -96,15 +102,13 @@ fun ManageCategoryScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .imePadding()
                 .padding(horizontal = 20.dp)
         ) {
             // Search Bar (REQ-CAT-05)
             OutlinedTextField(
                 value = searchQuery,
-                onValueChange = {
-                    searchQuery = it
-                    adminViewModel.loadCategories(it)
-                },
+                onValueChange = { searchQuery = it },
                 placeholder = { Text(stringResource(R.string.admin_cat_search_hint)) },
                 leadingIcon = {
                     Icon(Icons.Outlined.Search, contentDescription = null, tint = TextSecondary)
@@ -173,7 +177,9 @@ fun ManageCategoryScreen(
         CategoryFormDialog(
             initialCategory = editingCategory,
             isSubmitting = uiState.isSubmitting,
-            onDismiss = { showFormDialog = false },
+            onDismiss = {
+                if (!uiState.isSubmitting) showFormDialog = false
+            },
             onSubmit = { name, description ->
                 val target = editingCategory
                 if (target == null) {
@@ -192,11 +198,14 @@ fun ManageCategoryScreen(
     // Dialog Konfirmasi Hapus (REQ-CAT-04)
     deletingCategory?.let { target ->
         AlertDialog(
-            onDismissRequest = { deletingCategory = null },
+            onDismissRequest = {
+                if (!uiState.isSubmitting) deletingCategory = null
+            },
             title = { Text(stringResource(R.string.admin_cat_delete), fontWeight = FontWeight.Bold) },
             text = { Text(stringResource(R.string.admin_cat_delete_confirm, target.name)) },
             confirmButton = {
                 TextButton(
+                    enabled = !uiState.isSubmitting,
                     onClick = {
                         adminViewModel.deleteCategory(target.id) {
                             deletingCategory = null
@@ -211,7 +220,10 @@ fun ManageCategoryScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { deletingCategory = null }) {
+                TextButton(
+                    enabled = !uiState.isSubmitting,
+                    onClick = { deletingCategory = null }
+                ) {
                     Text(stringResource(R.string.admin_cat_btn_cancel), color = TextSecondary)
                 }
             }
@@ -304,8 +316,8 @@ private fun CategoryFormDialog(
     onDismiss: () -> Unit,
     onSubmit: (name: String, description: String?) -> Unit
 ) {
-    var name by remember { mutableStateOf(initialCategory?.name ?: "") }
-    var description by remember { mutableStateOf(initialCategory?.description ?: "") }
+    var name by remember(initialCategory?.id) { mutableStateOf(initialCategory?.name ?: "") }
+    var description by remember(initialCategory?.id) { mutableStateOf(initialCategory?.description ?: "") }
     var showNameError by remember { mutableStateOf(false) }
 
     AlertDialog(
@@ -321,7 +333,10 @@ private fun CategoryFormDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.verticalScroll(rememberScrollState())
+            ) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = {
@@ -329,6 +344,7 @@ private fun CategoryFormDialog(
                         showNameError = false
                     },
                     label = { Text(stringResource(R.string.admin_cat_label_name)) },
+                    isError = showNameError,
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -352,10 +368,11 @@ private fun CategoryFormDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    if (name.isBlank()) {
+                    val cleanName = name.trim()
+                    if (cleanName.isBlank()) {
                         showNameError = true
                     } else {
-                        onSubmit(name, description)
+                        onSubmit(cleanName, description.trim().ifBlank { null })
                     }
                 },
                 enabled = !isSubmitting,
@@ -371,7 +388,10 @@ private fun CategoryFormDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                enabled = !isSubmitting,
+                onClick = onDismiss
+            ) {
                 Text(stringResource(R.string.admin_cat_btn_cancel), color = TextSecondary)
             }
         }
