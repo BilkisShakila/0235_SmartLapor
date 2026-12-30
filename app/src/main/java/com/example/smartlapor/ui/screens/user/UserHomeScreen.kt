@@ -177,13 +177,13 @@ fun UserHomeScreen(
                 Spacer(modifier = Modifier.height(14.dp))
             }
 
-            // 4. Filter Chip Kategori Horizontal
+            // 4. Filter Chip Kategori Horizontal (dinamis dari kategori aktif)
             item {
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 20.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(reportViewModel.reportCategories) { category ->
+                    items(uiState.categories) { category ->
                         val isSelected = uiState.selectedCategory == category
                         Surface(
                             onClick = { reportViewModel.updateSelectedCategory(category) },

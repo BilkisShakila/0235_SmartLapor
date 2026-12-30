@@ -44,10 +44,13 @@ fun EditReportScreen(
     val uiState by reportViewModel.uiState.collectAsState()
     val report = uiState.selectedReport
 
-    // Muat detail laporan jika belum sesuai ID
+    // Muat detail laporan dan kategori jika belum sesuai / kosong
     LaunchedEffect(reportId) {
         if (report == null || report.reportId != reportId) {
             reportViewModel.loadReportDetail(reportId)
+        }
+        if (uiState.categories.none { it != "Semua" }) {
+            reportViewModel.loadHomeData()
         }
     }
 
@@ -81,8 +84,8 @@ fun EditReportScreen(
     }
 
     // Kategori yang bisa dipilih (tanpa "Semua")
-    val selectableCategories = remember {
-        reportViewModel.reportCategories.filter { it != "Semua" }
+    val selectableCategories = remember(uiState.categories) {
+        uiState.categories.filter { it != "Semua" }
     }
 
     val errorText = when {

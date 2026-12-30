@@ -49,8 +49,14 @@ fun CreateReportScreen(
     val context = LocalContext.current
     val uiState by reportViewModel.uiState.collectAsState()
 
-    val categories = remember {
-        reportViewModel.reportCategories.filter { it != "Semua" }
+    LaunchedEffect(Unit) {
+        if (uiState.categories.none { it != "Semua" }) {
+            reportViewModel.loadHomeData()
+        }
+    }
+
+    val categories = remember(uiState.categories) {
+        uiState.categories.filter { it != "Semua" }
     }
 
     var title by remember { mutableStateOf("") }

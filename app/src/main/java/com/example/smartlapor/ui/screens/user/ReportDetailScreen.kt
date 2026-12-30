@@ -22,6 +22,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -54,32 +55,61 @@ fun ReportDetailScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var showDeleteDialog by remember { mutableStateOf(false) }
 
+    val successMessageRes = uiState.successMessageRes
+    val successArg = uiState.successArg
+    val resolvedSuccessMessage = uiState.successMessage ?: if (successMessageRes != null) {
+        if (successArg != null) {
+            stringResource(successMessageRes, successArg)
+        } else {
+            stringResource(successMessageRes)
+        }
+    } else {
+        null
+    }
+
+    val errorMessageRes = uiState.errorMessageRes
+    val errorArg = uiState.errorArg
+    val resolvedErrorMessage = uiState.errorMessage ?: if (errorMessageRes != null) {
+        if (errorArg != null) {
+            stringResource(errorMessageRes, errorArg)
+        } else {
+            stringResource(errorMessageRes)
+        }
+    } else {
+        null
+    }
+
+    val adminSuccessMessage = adminUiState?.successMessage
+    val adminErrorMessage = adminUiState?.errorMessage
+
     LaunchedEffect(reportId) {
         reportViewModel.loadReportDetail(reportId)
     }
 
-    LaunchedEffect(uiState.successMessage) {
-        uiState.successMessage?.let { msg ->
-            snackbarHostState.showSnackbar(msg)
+    LaunchedEffect(resolvedSuccessMessage) {
+        if (!resolvedSuccessMessage.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(resolvedSuccessMessage)
             reportViewModel.clearMessages()
         }
     }
 
-    LaunchedEffect(uiState.errorMessage) {
-        uiState.errorMessage?.let { msg ->
-            snackbarHostState.showSnackbar(msg)
+    LaunchedEffect(resolvedErrorMessage) {
+        if (!resolvedErrorMessage.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(resolvedErrorMessage)
             reportViewModel.clearMessages()
         }
     }
 
-    LaunchedEffect(adminUiState?.successMessage, adminUiState?.errorMessage) {
-        adminUiState?.successMessage?.let { msg ->
-            snackbarHostState.showSnackbar(msg)
-            adminViewModel?.clearMessages()
-        }
-        adminUiState?.errorMessage?.let { msg ->
-            snackbarHostState.showSnackbar(msg)
-            adminViewModel?.clearMessages()
+    LaunchedEffect(adminSuccessMessage, adminErrorMessage) {
+        if (adminViewModel != null) {
+            if (!adminSuccessMessage.isNullOrBlank()) {
+                snackbarHostState.showSnackbar(adminSuccessMessage)
+                adminViewModel.clearMessages()
+            }
+            if (!adminErrorMessage.isNullOrBlank()) {
+                snackbarHostState.showSnackbar(adminErrorMessage)
+                adminViewModel.clearMessages()
+            }
         }
     }
 
@@ -128,7 +158,16 @@ fun ReportDetailScreen(
 
     Scaffold(
         containerColor = CreamBackground,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    containerColor = ForestGreenDark,
+                    contentColor = Color.White,
+                    shape = RoundedCornerShape(12.dp)
+                )
+            }
+        },
         topBar = {
             TopAppBar(
                 title = {
@@ -175,9 +214,12 @@ fun ReportDetailScreen(
                         .padding(paddingValues),
                     contentAlignment = Alignment.Center
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.padding(horizontal = 24.dp)
+                    ) {
                         Text(
-                            text = stringResource(R.string.report_not_found),
+                            text = resolvedErrorMessage ?: stringResource(R.string.report_not_found),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 14.sp
                         )
@@ -371,12 +413,14 @@ private fun AdminStatusVerificationCard(
     var selectedStatus by remember(currentStatus) { mutableStateOf(normalizedCurrent) }
     var noteText by remember { mutableStateOf("") }
     var showSelectionError by remember { mutableStateOf(false) }
-    var showNoteError by remember { mutableStateOf(false) }
+    var noteErrorRes by remember { mutableStateOf<Int?>(null) }
+
+    val currentNoteErrorRes = noteErrorRes
 
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(containerColor = PureWhite),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
@@ -403,7 +447,11 @@ private fun AdminStatusVerificationCard(
                         selectedStatus = "process"
                         showSelectionError = false
                     },
-                    label = { Text(stringResource(R.string.status_in_progress)) }
+                    label = { Text(stringResource(R.string.status_in_progress)) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = StatusProgressBg,
+                        selectedLabelColor = StatusProgressText
+                    )
                 )
                 FilterChip(
                     selected = selectedStatus == "done",
@@ -411,7 +459,11 @@ private fun AdminStatusVerificationCard(
                         selectedStatus = "done"
                         showSelectionError = false
                     },
-                    label = { Text(stringResource(R.string.status_resolved)) }
+                    label = { Text(stringResource(R.string.status_resolved)) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = StatusResolvedBg,
+                        selectedLabelColor = StatusResolvedText
+                    )
                 )
             }
 
@@ -425,24 +477,29 @@ private fun AdminStatusVerificationCard(
 
             OutlinedTextField(
                 value = noteText,
-                onValueChange = {
-                    noteText = it
-                    if (showNoteError && it.isNotBlank()) {
-                        showNoteError = false
+                onValueChange = { input ->
+                    val limited = input.take(300)
+                    noteText = limited
+                    if (noteErrorRes != null) {
+                        noteErrorRes = validateAdminNote(limited)
                     }
                 },
                 label = { Text(stringResource(R.string.admin_status_label_note)) },
-                isError = showNoteError,
-                supportingText = if (showNoteError) {
-                    {
+                isError = currentNoteErrorRes != null,
+                supportingText = {
+                    if (currentNoteErrorRes != null) {
                         Text(
-                            text = stringResource(R.string.admin_status_err_note_empty),
+                            text = stringResource(currentNoteErrorRes),
                             color = MaterialTheme.colorScheme.error,
                             fontSize = 12.sp
                         )
+                    } else {
+                        Text(
+                            text = "${noteText.length}/300",
+                            fontSize = 11.sp,
+                            color = TextSecondary
+                        )
                     }
-                } else {
-                    null
                 },
                 minLines = 2,
                 maxLines = 4,
@@ -453,18 +510,18 @@ private fun AdminStatusVerificationCard(
             Button(
                 onClick = {
                     val isStatusValid = selectedStatus.isNotBlank()
-                    val isNoteValid = noteText.trim().isNotBlank()
+                    val noteErr = validateAdminNote(noteText)
                     showSelectionError = !isStatusValid
-                    showNoteError = !isNoteValid
+                    noteErrorRes = noteErr
 
-                    if (isStatusValid && isNoteValid) {
+                    if (isStatusValid && noteErr == null) {
                         onUpdateStatus(
                             selectedStatus,
                             noteText.trim()
                         ) {
                             noteText = ""
                             showSelectionError = false
-                            showNoteError = false
+                            noteErrorRes = null
                         }
                     }
                 },
@@ -485,6 +542,15 @@ private fun AdminStatusVerificationCard(
                 )
             }
         }
+    }
+}
+
+private fun validateAdminNote(raw: String): Int? {
+    val trimmed = raw.trim()
+    return when {
+        trimmed.isEmpty() -> R.string.admin_status_err_note_empty
+        trimmed.length < 5 || trimmed.count { it.isLetter() } < 3 -> R.string.admin_status_err_note_invalid
+        else -> null
     }
 }
 
@@ -536,30 +602,30 @@ private fun ReportMainInfoCard(report: Report) {
     val (statusLabelRes, statusBg, statusText) = when (report.status.lowercase()) {
         "process", "in_progress", "diproses" -> Triple(
             R.string.status_in_progress,
-            MaterialTheme.colorScheme.primaryContainer,
-            MaterialTheme.colorScheme.onPrimaryContainer
+            StatusProgressBg,
+            StatusProgressText
         )
         "done", "resolved", "selesai" -> Triple(
             R.string.status_resolved,
-            SageSurface,
-            ForestGreenDark
+            StatusResolvedBg,
+            StatusResolvedText
         )
         "rejected", "ditolak" -> Triple(
             R.string.status_rejected,
             MaterialTheme.colorScheme.errorContainer,
-            MaterialTheme.colorScheme.onErrorContainer
+            StatusRejectedText
         )
         else -> Triple(
             R.string.status_pending,
-            MaterialTheme.colorScheme.secondaryContainer,
-            MaterialTheme.colorScheme.onSecondaryContainer
+            StatusPendingBg,
+            StatusPendingText
         )
     }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(containerColor = PureWhite),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -665,7 +731,7 @@ private fun ReportMainInfoCard(report: Report) {
 @Composable
 private fun OfficerResponseCard(item: ReportResponse) {
     Surface(
-        color = MaterialTheme.colorScheme.surface,
+        color = PureWhite,
         shape = RoundedCornerShape(16.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()

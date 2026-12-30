@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Campaign
+import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.*
@@ -109,17 +110,33 @@ fun AnnouncementsScreen(
                         tint = ForestGreenPrimary
                     )
                 },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(
+                            onClick = {
+                                searchQuery = ""
+                                reportViewModel.loadAnnouncements("")
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Clear,
+                                contentDescription = stringResource(R.string.admin_ann_btn_cancel),
+                                tint = TextSecondary
+                            )
+                        }
+                    }
+                },
                 singleLine = true,
                 shape = RoundedCornerShape(28.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedContainerColor = PureWhite,
+                    unfocusedContainerColor = PureWhite,
                     focusedBorderColor = ForestGreenPrimary,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
+                    unfocusedBorderColor = SageSurface
                 )
             )
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             when {
                 uiState.isLoading -> {
@@ -186,6 +203,14 @@ fun AnnouncementsScreen(
                 }
 
                 else -> {
+                    Text(
+                        text = "${uiState.announcements.size} ${stringResource(R.string.announcements_title)}",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = TextSecondary,
+                        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+                    )
+
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         contentPadding = PaddingValues(bottom = 24.dp),
@@ -207,10 +232,10 @@ fun AnnouncementsScreen(
 @Composable
 private fun AnnouncementCard(announcement: Announcement) {
     Surface(
-        color = MaterialTheme.colorScheme.surface,
+        color = PureWhite,
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = 2.dp,
+        border = BorderStroke(1.dp, SageSurface),
+        shadowElevation = 1.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -233,6 +258,8 @@ private fun AnnouncementCard(announcement: Announcement) {
                             color = ForestGreenDark
                         )
                     }
+                } else {
+                    Spacer(modifier = Modifier.width(1.dp))
                 }
 
                 if (!announcement.publishDate.isNullOrBlank()) {
