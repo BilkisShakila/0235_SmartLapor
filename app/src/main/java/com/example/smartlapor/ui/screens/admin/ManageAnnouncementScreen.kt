@@ -316,7 +316,7 @@ private fun AnnouncementItemCard(
             announcement.publishDate?.takeIf { it.isNotBlank() }?.let { date ->
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = date,
+                    text = date.take(10),
                     color = TextSecondary,
                     fontSize = 11.sp
                 )
@@ -401,24 +401,24 @@ private fun AnnouncementFormDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { input ->
-                        title = input.take(80)
+                        title = input.take(150)
                         localError = null
                         onClearError()
                     },
                     label = { Text(labelTitleText) },
-                    supportingText = { Text("${title.length}/80 (min. 5)") },
+                    supportingText = { Text("${title.length}/150 (min. 5)") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = content,
                     onValueChange = { input ->
-                        content = input.take(500)
+                        content = input.take(1000)
                         localError = null
                         onClearError()
                     },
                     label = { Text(labelContentText) },
-                    supportingText = { Text("${content.length}/500 (min. 10)") },
+                    supportingText = { Text("${content.length}/1000 (min. 10)") },
                     minLines = 3,
                     maxLines = 5,
                     modifier = Modifier.fillMaxWidth()
