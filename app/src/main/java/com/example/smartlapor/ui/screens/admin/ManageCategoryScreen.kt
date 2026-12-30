@@ -52,9 +52,11 @@ fun ManageCategoryScreen(
             snackbarHostState.showSnackbar(it)
             adminViewModel.clearMessages()
         }
-        uiState.errorMessage?.let {
-            snackbarHostState.showSnackbar(it)
-            adminViewModel.clearMessages()
+        if (!showFormDialog) {
+            uiState.errorMessage?.let {
+                snackbarHostState.showSnackbar(it)
+                adminViewModel.clearMessages()
+            }
         }
     }
 
@@ -127,7 +129,7 @@ fun ManageCategoryScreen(
 
             if (!uiState.isLoading && uiState.categories.isNotEmpty()) {
                 Text(
-                    text = "${uiState.categories.size} Kategori aktif",
+                    text = stringResource(R.string.admin_cat_count, uiState.categories.size),
                     color = TextSecondary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
@@ -172,7 +174,7 @@ fun ManageCategoryScreen(
                             }
                             Spacer(modifier = Modifier.height(16.dp))
                             Text(
-                                text = "Kategori Tidak Ditemukan",
+                                text = stringResource(R.string.admin_cat_not_found_title),
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = TextPrimary,
@@ -180,7 +182,7 @@ fun ManageCategoryScreen(
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "Tidak ada kategori yang cocok dengan kata kunci \"$searchQuery\"",
+                                text = stringResource(R.string.admin_cat_not_found_desc, searchQuery),
                                 fontSize = 13.sp,
                                 color = TextSecondary,
                                 textAlign = TextAlign.Center
@@ -207,7 +209,7 @@ fun ManageCategoryScreen(
                             }
                             Spacer(modifier = Modifier.height(20.dp))
                             Text(
-                                text = "Belum Ada Kategori",
+                                text = stringResource(R.string.admin_cat_empty_title),
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = ForestGreenDark,
@@ -215,7 +217,7 @@ fun ManageCategoryScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Tambahkan kategori masalah lingkungan agar laporan mudah dikelompokkan.",
+                                text = stringResource(R.string.admin_cat_empty_desc),
                                 fontSize = 13.sp,
                                 color = TextSecondary,
                                 textAlign = TextAlign.Center
@@ -237,7 +239,7 @@ fun ManageCategoryScreen(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "Tambah Kategori",
+                                    text = stringResource(R.string.admin_cat_add),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
@@ -403,6 +405,13 @@ private fun CategoryFormDialog(
     onDismiss: () -> Unit,
     onSubmit: (name: String, description: String?) -> Unit
 ) {
+    val errNameEmpty = stringResource(R.string.admin_cat_err_name_empty)
+    val errNameChars = stringResource(R.string.admin_cat_err_name_chars)
+    val errNameMin = stringResource(R.string.admin_cat_err_name_min)
+    val errNameDup = stringResource(R.string.admin_cat_err_name_dup)
+    val errDescMin = stringResource(R.string.admin_cat_err_desc_min)
+    val errUnchanged = stringResource(R.string.admin_cat_err_unchanged)
+
     var name by remember { mutableStateOf(initialCategory?.name ?: "") }
     var description by remember { mutableStateOf(initialCategory?.description ?: "") }
     var localError by remember { mutableStateOf<String?>(null) }
@@ -423,7 +432,7 @@ private fun CategoryFormDialog(
     }
     val isDescValid = remember(description) {
         val cleanedDesc = description.trim().replace(multiSpaceRegex, " ")
-        cleanedDesc.length in 5..250
+        cleanedDesc.isEmpty() || cleanedDesc.length in 5..250
     }
 
     AlertDialog(
@@ -446,14 +455,14 @@ private fun CategoryFormDialog(
                         val filtered = input.filter { ch -> ch.isLetter() || ch == ' ' }.take(50)
                         name = filtered
                         localError = if (filtered.length != input.length && input.any { !it.isLetter() && it != ' ' }) {
-                            "Nama kategori hanya boleh berisi huruf dan spasi."
+                            errNameChars
                         } else {
                             null
                         }
                         onClearError()
                     },
                     label = { Text(stringResource(R.string.admin_cat_label_name)) },
-                    supportingText = { Text("${name.length}/50 huruf (min. 3)") },
+                    supportingText = { Text(stringResource(R.string.admin_cat_name_support, name.length)) },
                     singleLine = true,
                     isError = localError != null && (!isNameValid || isDuplicateName),
                     modifier = Modifier.fillMaxWidth()
@@ -468,7 +477,7 @@ private fun CategoryFormDialog(
                         }
                     },
                     label = { Text(stringResource(R.string.admin_cat_label_desc)) },
-                    supportingText = { Text("${description.length}/250 karakter (min. 5)") },
+                    supportingText = { Text(stringResource(R.string.admin_cat_desc_support, description.length)) },
                     minLines = 2,
                     maxLines = 4,
                     isError = localError != null && !isDescValid,
@@ -494,26 +503,26 @@ private fun CategoryFormDialog(
                             cleanedDesc == (initialCategory.description ?: "").trim().replace(multiSpaceRegex, " ")
 
                     when {
-                        cleanedName.isBlank() || cleanedDesc.isBlank() -> {
-                            localError = "Nama kategori dan deskripsi wajib diisi semua."
+                        cleanedName.isBlank() -> {
+                            localError = errNameEmpty
                         }
                         cleanedName.length < 3 -> {
-                            localError = "Nama kategori minimal 3 huruf."
+                            localError = errNameMin
                         }
                         !cleanedName.matches(lettersOnlyRegex) -> {
-                            localError = "Nama kategori hanya boleh berisi huruf dan spasi."
+                            localError = errNameChars
                         }
                         isDuplicateName -> {
-                            localError = "Nama kategori sudah ada, gunakan nama lain."
+                            localError = errNameDup
                         }
-                        cleanedDesc.length < 5 -> {
-                            localError = "Deskripsi kategori minimal 5 karakter."
+                        cleanedDesc.isNotEmpty() && cleanedDesc.length < 5 -> {
+                            localError = errDescMin
                         }
                         unchanged -> {
-                            localError = "Belum ada perubahan data kategori."
+                            localError = errUnchanged
                         }
                         else -> {
-                            onSubmit(cleanedName, cleanedDesc)
+                            onSubmit(cleanedName, cleanedDesc.takeIf { it.isNotBlank() })
                         }
                     }
                 },
