@@ -348,6 +348,11 @@ private fun UserFormDialog(
     onDismiss: () -> Unit,
     onSubmit: (AdminUserRequest) -> Unit
 ) {
+    val errEmpty = stringResource(R.string.admin_usr_err_empty)
+    val errEmailInvalid = stringResource(R.string.admin_usr_err_email_invalid)
+    val errPasswordEmpty = stringResource(R.string.admin_usr_err_password_empty)
+    val errPasswordRule = stringResource(R.string.admin_usr_err_password_rule)
+
     var name by remember { mutableStateOf(initialUser?.name ?: "") }
     var email by remember { mutableStateOf(initialUser?.email ?: "") }
     var password by remember { mutableStateOf("") }
@@ -356,6 +361,7 @@ private fun UserFormDialog(
 
     val lettersOnlyRegex = remember { Regex("^[a-zA-Z\\s]+$") }
     val multiSpaceRegex = remember { Regex("\\s+") }
+    val passwordRuleRegex = remember { Regex("^(?=.*[A-Za-z])(?=.*\\d).{8,}$") }
 
     val isDuplicateEmail = remember(email, existingUsers, initialUser) {
         val cleaned = email.trim()
@@ -424,7 +430,11 @@ private fun UserFormDialog(
                     },
                     supportingText = {
                         Text(
-                            if (initialUser == null) "Minimal 6 karakter" else "Kosongkan jika tidak diubah (min. 6 karakter)"
+                            if (initialUser == null) {
+                                stringResource(R.string.admin_usr_password_support_new)
+                            } else {
+                                stringResource(R.string.admin_usr_password_support_edit)
+                            }
                         )
                     },
                     visualTransformation = PasswordVisualTransformation(),
@@ -472,7 +482,7 @@ private fun UserFormDialog(
 
                     when {
                         cleanedName.isBlank() || trimmedEmail.isBlank() -> {
-                            localError = "Nama dan email wajib diisi semua."
+                            localError = errEmpty
                         }
                         cleanedName.length < 3 -> {
                             localError = "Nama pengguna minimal 3 huruf."
@@ -481,16 +491,16 @@ private fun UserFormDialog(
                             localError = "Nama pengguna hanya boleh berisi huruf dan spasi."
                         }
                         !Patterns.EMAIL_ADDRESS.matcher(trimmedEmail).matches() -> {
-                            localError = "Format email tidak valid."
+                            localError = errEmailInvalid
                         }
                         isDuplicateEmail -> {
                             localError = "Email sudah terdaftar, gunakan email lain."
                         }
                         initialUser == null && password.isBlank() -> {
-                            localError = "Password wajib diisi untuk pengguna baru."
+                            localError = errPasswordEmpty
                         }
-                        password.isNotBlank() && password.length < 6 -> {
-                            localError = "Password minimal 6 karakter."
+                        password.isNotBlank() && !password.matches(passwordRuleRegex) -> {
+                            localError = errPasswordRule
                         }
                         unchanged -> {
                             localError = "Belum ada perubahan data pengguna."
