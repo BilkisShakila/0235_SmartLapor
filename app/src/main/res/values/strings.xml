@@ -159,7 +159,7 @@
     <string name="error_unknown">Tidak diketahui</string>
     <string name="error_generic_with_reason">Terjadi kesalahan: %1$s</string>
 
-    <!-- Tambahan untuk ReportViewModel (Bebas Hardcode) -->
+    <!-- Tambahan untuk ReportViewModel  -->
     <string name="error_load_reports">Gagal memuat daftar laporan</string>
     <string name="error_connect_server">Tidak dapat terhubung ke server: %1$s</string>
     <string name="error_check_backend">Cek koneksi backend</string>
@@ -302,6 +302,9 @@
     <string name="admin_usr_err_empty">Nama dan email wajib diisi</string>
     <string name="admin_usr_err_email_invalid">Format email tidak valid</string>
     <string name="admin_usr_err_password_empty">Kata sandi wajib diisi untuk akun baru</string>
+    <string name="admin_usr_password_support_new">Minimal 8 karakter kombinasi huruf dan angka</string>
+    <string name="admin_usr_password_support_edit">Kosongkan jika tidak diubah (min. 8 karakter huruf &amp; angka)</string>
+    <string name="admin_usr_err_password_rule">Kata sandi minimal 8 karakter dengan kombinasi huruf dan angka.</string>
 
     <!-- Admin Verifikasi & Ubah Status Laporan -->
     <string name="admin_status_section_title">Verifikasi &amp; Ubah Status</string>
@@ -323,4 +326,17 @@
     <string name="admin_see_all">Lihat Semua</string>
     <string name="admin_filter_all">Semua</string>
     <string name="admin_empty_filtered">Tidak ada laporan dengan status ini.</string>
+
+    <string name="admin_cat_count">%1$d Kategori aktif</string>
+    <string name="admin_cat_not_found_title">Kategori Tidak Ditemukan</string>
+    <string name="admin_cat_not_found_desc">Tidak ada kategori yang cocok dengan kata kunci \"%1$s\"</string>
+    <string name="admin_cat_empty_title">Belum Ada Kategori</string>
+    <string name="admin_cat_empty_desc">Tambahkan kategori masalah lingkungan agar laporan mudah dikelompokkan.</string>
+    <string name="admin_cat_name_support">%1$d/50 huruf (min. 3)</string>
+    <string name="admin_cat_desc_support">%1$d/250 karakter (opsional, min. 5 jika diisi)</string>
+    <string name="admin_cat_err_name_chars">Nama kategori hanya boleh berisi huruf dan spasi.</string>
+    <string name="admin_cat_err_name_min">Nama kategori minimal 3 huruf.</string>
+    <string name="admin_cat_err_name_dup">Nama kategori sudah ada, gunakan nama lain.</string>
+    <string name="admin_cat_err_desc_min">Deskripsi kategori minimal 5 karakter jika diisi.</string>
+    <string name="admin_cat_err_unchanged">Belum ada perubahan data kategori.</string>
 </resources>
