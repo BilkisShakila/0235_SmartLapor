@@ -302,9 +302,10 @@ fun ReportDetailScreen(
                                     text = stringResource(R.string.btn_save_local_evidence),
                                     fontWeight = FontWeight.SemiBold
                                 )
-                            }
+                                val isEditable = report.status.lowercase() in listOf("pending", "menunggu", "terkirim")
+                                if (!isAdmin && isEditable) {
 
-                            if (!isAdmin && report.status.equals("pending", ignoreCase = true)) {
+                                }
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(10.dp)
