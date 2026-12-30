@@ -137,14 +137,6 @@ data class CategoryRequest(
     val description: String? = null
 )
 
-// Request Tanggapan Admin (SRS Bab 3.3)
-data class ResponseRequest(
-    @SerializedName("report_id")
-    val reportId: Int,
-    @SerializedName(value = "content", alternate = ["message"])
-    val content: String
-)
-
 // Request Ubah Status Laporan Admin (SRS Bab 3.2)
 data class UpdateReportStatusRequest(
     val status: String,
@@ -166,4 +158,14 @@ data class AnnouncementRequest(
     val content: String,
     @SerializedName("publish_date")
     val publishDate: String? = null
+)
+
+// Request Tanggapan Admin (SRS Bab 3.3)
+data class ResponseRequest(
+    @SerializedName("report_id")
+    val reportId: Int,
+    @SerializedName("message")
+    val content: String,
+    @SerializedName("status_update")
+    val statusUpdate: String? = null
 )

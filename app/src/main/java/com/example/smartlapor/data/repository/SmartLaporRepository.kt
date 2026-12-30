@@ -2,6 +2,7 @@ package com.example.smartlapor.data.repository
 
 import android.net.Uri
 import com.example.smartlapor.data.local.LocalEvidenceStorage
+import com.example.smartlapor.data.local.ReceiptResponseItem
 import com.example.smartlapor.data.local.TokenManager
 import com.example.smartlapor.data.model.*
 import com.example.smartlapor.data.remote.ApiService
@@ -197,8 +198,30 @@ class SmartLaporRepository(
     fun saveEvidenceImageLocally(uri: Uri): File? =
         localEvidenceStorage.saveImageFromUri(uri)
 
-    fun saveReportReceiptLocally(reportId: Int, content: String): File =
-        localEvidenceStorage.saveReportReceipt(reportId, content)
+    fun saveReportReceiptLocally(
+        reportId: Int,
+        content: String,
+        photoPath: String? = null,
+        title: String? = null,
+        category: String? = null,
+        location: String? = null,
+        status: String? = null,
+        description: String? = null,
+        savedAt: String? = null,
+        responses: List<ReceiptResponseItem> = emptyList()
+    ): File =
+        localEvidenceStorage.saveReportReceipt(
+            reportId = reportId,
+            content = content,
+            photoPath = photoPath,
+            title = title,
+            category = category,
+            location = location,
+            status = status,
+            description = description,
+            savedAt = savedAt,
+            responses = responses
+        )
 
     fun getSavedLocalEvidences(): List<File> =
         localEvidenceStorage.getSavedEvidences()

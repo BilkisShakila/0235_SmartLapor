@@ -306,11 +306,21 @@
     <!-- Admin Verifikasi & Ubah Status Laporan -->
     <string name="admin_status_section_title">Verifikasi &amp; Ubah Status</string>
     <string name="admin_status_label_select">Pilih Status Baru</string>
-    <string name="admin_status_label_note">Catatan Tindak Lanjut (Opsional)</string>
+    <string name="admin_status_label_note">Catatan Tindak Lanjut</string>
     <string name="admin_status_btn_save">Simpan Status</string>
     <string name="admin_status_btn_saving">Menyimpan...</string>
     <string name="admin_status_err_select">Pilih status baru terlebih dahulu</string>
-
     <string name="admin_status_err_note_empty">Catatan tindak lanjut wajib diisi.</string>
-</resources>
+    <string name="admin_status_err_note_invalid">Catatan minimal 5 karakter dan memuat minimal 3 huruf.</string>
 
+    <string name="admin_role_badge">Admin</string>
+    <string name="admin_progress_title">Progres Penyelesaian</string>
+    <string name="admin_progress_count">%1$d/%2$d selesai</string>
+    <string name="admin_menu_reports_desc">Balas &amp; verifikasi</string>
+    <string name="admin_menu_categories_desc">Jenis laporan</string>
+    <string name="admin_menu_announcements_desc">Info warga</string>
+    <string name="admin_menu_users_desc">Data akun</string>
+    <string name="admin_see_all">Lihat Semua</string>
+    <string name="admin_filter_all">Semua</string>
+    <string name="admin_empty_filtered">Tidak ada laporan dengan status ini.</string>
+</resources>

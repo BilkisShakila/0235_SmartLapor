@@ -83,7 +83,12 @@ class AdminViewModel(
         }
     }
 
-    fun createResponse(reportId: Int, content: String, onSuccess: () -> Unit = {}) {
+    fun createResponse(
+        reportId: Int,
+        content: String,
+        statusUpdate: String,
+        onSuccess: () -> Unit = {}
+    ) {
         if (content.isBlank()) {
             _uiState.update { it.copy(errorMessage = "Tanggapan wajib diisi") }
             return
@@ -91,7 +96,13 @@ class AdminViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true, errorMessage = null, successMessage = null) }
             try {
-                val res = repository.createResponse(ResponseRequest(reportId = reportId, content = content.trim()))
+                val res = repository.createResponse(
+                    ResponseRequest(
+                        reportId = reportId,
+                        content = content.trim(),
+                        statusUpdate = statusUpdate
+                    )
+                )
                 if (res.isSuccessful) {
                     _uiState.update { it.copy(isSubmitting = false, successMessage = "Tanggapan berhasil ditambahkan") }
                     loadResponses()

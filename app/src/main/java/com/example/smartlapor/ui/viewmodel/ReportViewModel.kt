@@ -6,17 +6,20 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.smartlapor.R
+import com.example.smartlapor.data.local.ReceiptResponseItem
 import com.example.smartlapor.data.model.Announcement
 import com.example.smartlapor.data.model.Report
 import com.example.smartlapor.data.model.ReportRequest
 import com.example.smartlapor.data.model.ReportResponse
 import com.example.smartlapor.data.model.User
 import com.example.smartlapor.data.repository.SmartLaporRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
 import java.text.SimpleDateFormat
@@ -28,6 +31,7 @@ data class ReportUiState(
     val reports: List<Report> = emptyList(),
     val myReports: List<Report> = emptyList(),
     val announcements: List<Announcement> = emptyList(),
+    val categories: List<String> = listOf("Semua"),
     val selectedReport: Report? = null,
     val selectedReportResponses: List<ReportResponse> = emptyList(),
     val savedLocalFiles: List<File> = emptyList(),
@@ -51,15 +55,6 @@ class ReportViewModel(
     private val _uiState = MutableStateFlow(ReportUiState())
     val uiState: StateFlow<ReportUiState> = _uiState.asStateFlow()
 
-    val reportCategories = listOf(
-        "Semua",
-        "Sampah",
-        "Jalan Rusak",
-        "Drainase",
-        "Pencemaran",
-        "Fasilitas Umum"
-    )
-
     // Memuat data awal untuk Beranda Masyarakat
     fun loadHomeData() {
         viewModelScope.launch {
@@ -68,11 +63,22 @@ class ReportViewModel(
             }
             try {
                 val profileRes = runCatching { repository.getProfile() }.getOrNull()
+                val categoriesRes = runCatching { repository.getCategories() }.getOrNull()
                 val reportsRes = repository.getReports(
                     search = _uiState.value.searchQuery,
                     category = _uiState.value.selectedCategory
                 )
                 val announcementsRes = runCatching { repository.getAnnouncements() }.getOrNull()
+
+                val loadedCategories = if (categoriesRes?.isSuccessful == true) {
+                    val names = categoriesRes.body()?.data
+                        .orEmpty()
+                        .mapNotNull { cat -> cat.name.trim().takeIf { it.isNotBlank() } }
+                        .distinct()
+                    listOf("Semua") + names
+                } else {
+                    _uiState.value.categories
+                }
 
                 val loadedReports = if (reportsRes.isSuccessful) {
                     reportsRes.body()?.data.orEmpty()
@@ -85,10 +91,17 @@ class ReportViewModel(
                 } else null
 
                 _uiState.update { state ->
+                    val validSelectedCategory = if (loadedCategories.contains(state.selectedCategory)) {
+                        state.selectedCategory
+                    } else {
+                        "Semua"
+                    }
                     state.copy(
                         currentUser = if (profileRes?.isSuccessful == true) {
                             profileRes.body()?.data
                         } else state.currentUser,
+                        categories = loadedCategories,
+                        selectedCategory = validSelectedCategory,
                         reports = loadedReports,
                         announcements = if (announcementsRes?.isSuccessful == true) {
                             announcementsRes.body()?.data.orEmpty()
@@ -267,7 +280,9 @@ class ReportViewModel(
                 )
             }
             try {
-                val savedPhotoFile = photoUri?.let { repository.saveEvidenceImageLocally(it) }
+                val savedPhotoFile = withContext(Dispatchers.IO) {
+                    photoUri?.let { repository.saveEvidenceImageLocally(it) }
+                }
                 val request = ReportRequest(
                     title = title.trim(),
                     category = category,
@@ -280,18 +295,23 @@ class ReportViewModel(
                 if (response.isSuccessful) {
                     val created = response.body()?.data
                     val receiptId = created?.reportId ?: (System.currentTimeMillis() % 100000).toInt()
-                    saveReceiptFile(
-                        reportId = receiptId,
-                        title = title.trim(),
-                        category = category,
-                        location = location.trim(),
-                        status = created?.status ?: "pending"
-                    )
+                    val localFiles = withContext(Dispatchers.IO) {
+                        saveReceiptFile(
+                            reportId = receiptId,
+                            title = title.trim(),
+                            category = category,
+                            location = location.trim(),
+                            status = created?.status ?: "pending",
+                            description = description.trim(),
+                            photoPath = savedPhotoFile?.absolutePath
+                        )
+                        repository.getSavedLocalEvidences()
+                    }
                     _uiState.update {
                         it.copy(
                             isSubmitting = false,
                             successMessageRes = R.string.success_report_created,
-                            savedLocalFiles = repository.getSavedLocalEvidences()
+                            savedLocalFiles = localFiles
                         )
                     }
                     loadHomeData()
@@ -480,19 +500,56 @@ class ReportViewModel(
 
     // Menyimpan Tanda Terima Bukti Laporan Secara Manual dari Layar Detail (REQ-REP-07)
     fun saveManualReceipt(report: Report) {
-        val saved = saveReceiptFile(
-            reportId = report.reportId,
-            title = report.title,
-            category = report.category,
-            location = report.location,
-            status = report.status
-        )
-        _uiState.update {
-            it.copy(
-                savedLocalFiles = repository.getSavedLocalEvidences(),
-                successMessageRes = R.string.success_receipt_saved,
-                successArg = saved.name
-            )
+        viewModelScope.launch {
+            try {
+                val stateSnapshot = _uiState.value
+                val reportResponses = if (
+                    stateSnapshot.selectedReport?.reportId == report.reportId &&
+                    stateSnapshot.selectedReportResponses.isNotEmpty()
+                ) {
+                    stateSnapshot.selectedReportResponses
+                } else {
+                    report.responses.orEmpty()
+                }
+                val mappedResponses = reportResponses.map { item ->
+                    ReceiptResponseItem(
+                        senderName = item.admin?.name?.takeIf { it.isNotBlank() } ?: "Petugas",
+                        message = item.message,
+                        date = item.createdAt?.take(10)
+                    )
+                }
+
+                val saved = withContext(Dispatchers.IO) {
+                    saveReceiptFile(
+                        reportId = report.reportId,
+                        title = report.title,
+                        category = report.category,
+                        location = report.location,
+                        status = report.status,
+                        description = report.description,
+                        photoPath = report.evidencePhoto,
+                        responses = mappedResponses
+                    )
+                }
+                val files = withContext(Dispatchers.IO) {
+                    repository.getSavedLocalEvidences()
+                }
+                _uiState.update {
+                    it.copy(
+                        savedLocalFiles = files,
+                        successMessageRes = R.string.success_receipt_saved,
+                        successArg = saved.name
+                    )
+                }
+            } catch (e: Exception) {
+                val reason = e.localizedMessage?.takeIf { it.isNotBlank() }
+                _uiState.update {
+                    it.copy(
+                        errorMessage = reason,
+                        errorMessageRes = if (reason == null) R.string.error_unknown else null
+                    )
+                }
+            }
         }
     }
 
@@ -518,9 +575,20 @@ class ReportViewModel(
         title: String,
         category: String,
         location: String,
-        status: String
+        status: String,
+        description: String,
+        photoPath: String? = null,
+        responses: List<ReceiptResponseItem> = emptyList()
     ): File {
         val timestamp = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale("id", "ID")).format(Date())
+        val responseBlock = if (responses.isEmpty()) {
+            "Belum ada tanggapan petugas."
+        } else {
+            responses.joinToString("\n") { item ->
+                val dateSuffix = item.date?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""
+                "- ${item.senderName}$dateSuffix: ${item.message}"
+            }
+        }
         val content = """
             === BUKTI LAPORAN SMART LAPOR ===
             ID Laporan : #$reportId
@@ -529,8 +597,24 @@ class ReportViewModel(
             Lokasi     : $location
             Status     : $status
             Disimpan   : $timestamp
+            Deskripsi  : $description
+
+            --- Tanggapan Petugas ---
+            $responseBlock
         """.trimIndent()
-        return repository.saveReportReceiptLocally(reportId, content)
+
+        return repository.saveReportReceiptLocally(
+            reportId = reportId,
+            content = content,
+            photoPath = photoPath,
+            title = title,
+            category = category,
+            location = location,
+            status = status,
+            description = description,
+            savedAt = timestamp,
+            responses = responses
+        )
     }
 
     private fun parseErrorMessage(rawError: String?): String? {
