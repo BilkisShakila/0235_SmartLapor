@@ -1,17 +1,18 @@
 package com.example.smartlapor.ui.screens.admin
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,13 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.smartlapor.R
 import com.example.smartlapor.data.model.Category
 import com.example.smartlapor.ui.theme.*
 import com.example.smartlapor.ui.viewmodel.AdminViewModel
-import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,11 +43,8 @@ fun ManageCategoryScreen(
 
     val snackbarHostState = remember { SnackbarHostState() }
 
-    LaunchedEffect(searchQuery) {
-        if (searchQuery.isNotEmpty()) {
-            delay(300)
-        }
-        adminViewModel.loadCategories(searchQuery.trim())
+    LaunchedEffect(Unit) {
+        adminViewModel.loadCategories()
     }
 
     LaunchedEffect(uiState.successMessage, uiState.errorMessage) {
@@ -102,13 +100,14 @@ fun ManageCategoryScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .imePadding()
                 .padding(horizontal = 20.dp)
         ) {
-            // Search Bar (REQ-CAT-05)
             OutlinedTextField(
                 value = searchQuery,
-                onValueChange = { searchQuery = it },
+                onValueChange = {
+                    searchQuery = it
+                    adminViewModel.loadCategories(it)
+                },
                 placeholder = { Text(stringResource(R.string.admin_cat_search_hint)) },
                 leadingIcon = {
                     Icon(Icons.Outlined.Search, contentDescription = null, tint = TextSecondary)
@@ -126,7 +125,17 @@ fun ManageCategoryScreen(
                     .padding(vertical = 8.dp)
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
+            if (!uiState.isLoading && uiState.categories.isNotEmpty()) {
+                Text(
+                    text = "${uiState.categories.size} Kategori aktif",
+                    color = TextSecondary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(bottom = 8.dp, start = 4.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
 
             if (uiState.isLoading) {
                 Box(
@@ -137,18 +146,104 @@ fun ManageCategoryScreen(
                 }
             } else if (uiState.categories.isEmpty()) {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(bottom = 60.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = if (searchQuery.isBlank()) {
-                            stringResource(R.string.admin_cat_empty)
-                        } else {
-                            stringResource(R.string.admin_cat_not_found)
-                        },
-                        color = TextSecondary,
-                        fontSize = 14.sp
-                    )
+                    if (searchQuery.isNotBlank()) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                            modifier = Modifier.padding(horizontal = 24.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(72.dp)
+                                    .background(SageSurface, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Search,
+                                    contentDescription = null,
+                                    tint = ForestGreenDark,
+                                    modifier = Modifier.size(32.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text(
+                                text = "Kategori Tidak Ditemukan",
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = TextPrimary,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "Tidak ada kategori yang cocok dengan kata kunci \"$searchQuery\"",
+                                fontSize = 13.sp,
+                                color = TextSecondary,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    } else {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                            modifier = Modifier.padding(horizontal = 24.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(90.dp)
+                                    .background(SageSurface, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.FolderOpen,
+                                    contentDescription = null,
+                                    tint = ForestGreenDark,
+                                    modifier = Modifier.size(42.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(20.dp))
+                            Text(
+                                text = "Belum Ada Kategori",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = ForestGreenDark,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "Tambahkan kategori masalah lingkungan agar laporan mudah dikelompokkan.",
+                                fontSize = 13.sp,
+                                color = TextSecondary,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(20.dp))
+                            Button(
+                                onClick = {
+                                    editingCategory = null
+                                    showFormDialog = true
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = ForestGreenDark),
+                                shape = RoundedCornerShape(10.dp),
+                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Add,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "Tambah Kategori",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                    }
                 }
             } else {
                 LazyColumn(
@@ -172,13 +267,16 @@ fun ManageCategoryScreen(
         }
     }
 
-    // Dialog Tambah / Ubah Kategori (REQ-CAT-01 & REQ-CAT-03)
     if (showFormDialog) {
         CategoryFormDialog(
             initialCategory = editingCategory,
+            existingCategories = uiState.categories,
             isSubmitting = uiState.isSubmitting,
+            externalError = uiState.errorMessage,
+            onClearError = { adminViewModel.clearMessages() },
             onDismiss = {
-                if (!uiState.isSubmitting) showFormDialog = false
+                adminViewModel.clearMessages()
+                showFormDialog = false
             },
             onSubmit = { name, description ->
                 val target = editingCategory
@@ -195,17 +293,13 @@ fun ManageCategoryScreen(
         )
     }
 
-    // Dialog Konfirmasi Hapus (REQ-CAT-04)
     deletingCategory?.let { target ->
         AlertDialog(
-            onDismissRequest = {
-                if (!uiState.isSubmitting) deletingCategory = null
-            },
+            onDismissRequest = { deletingCategory = null },
             title = { Text(stringResource(R.string.admin_cat_delete), fontWeight = FontWeight.Bold) },
             text = { Text(stringResource(R.string.admin_cat_delete_confirm, target.name)) },
             confirmButton = {
                 TextButton(
-                    enabled = !uiState.isSubmitting,
                     onClick = {
                         adminViewModel.deleteCategory(target.id) {
                             deletingCategory = null
@@ -220,10 +314,7 @@ fun ManageCategoryScreen(
                 }
             },
             dismissButton = {
-                TextButton(
-                    enabled = !uiState.isSubmitting,
-                    onClick = { deletingCategory = null }
-                ) {
+                TextButton(onClick = { deletingCategory = null }) {
                     Text(stringResource(R.string.admin_cat_btn_cancel), color = TextSecondary)
                 }
             }
@@ -246,45 +337,38 @@ private fun CategoryItemCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            Box(
+                modifier = Modifier
+                    .size(46.dp)
+                    .background(SageSurface, RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center
             ) {
-                Surface(
-                    color = SageSurface,
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.size(40.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Outlined.Category,
-                            contentDescription = null,
-                            tint = ForestGreenDark,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-                Column {
+                Icon(
+                    imageVector = Icons.Outlined.Category,
+                    contentDescription = null,
+                    tint = ForestGreenDark,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = category.name,
+                    color = TextPrimary,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp
+                )
+                if (!category.description.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(3.dp))
                     Text(
-                        text = category.name,
-                        color = TextPrimary,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
+                        text = category.description,
+                        color = TextSecondary,
+                        fontSize = 12.sp,
+                        maxLines = 2
                     )
-                    if (!category.description.isNullOrBlank()) {
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = category.description,
-                            color = TextSecondary,
-                            fontSize = 12.sp,
-                            lineHeight = 16.sp
-                        )
-                    }
                 }
             }
             Row {
@@ -312,13 +396,35 @@ private fun CategoryItemCard(
 @Composable
 private fun CategoryFormDialog(
     initialCategory: Category?,
+    existingCategories: List<Category>,
     isSubmitting: Boolean,
+    externalError: String? = null,
+    onClearError: () -> Unit = {},
     onDismiss: () -> Unit,
     onSubmit: (name: String, description: String?) -> Unit
 ) {
-    var name by remember(initialCategory?.id) { mutableStateOf(initialCategory?.name ?: "") }
-    var description by remember(initialCategory?.id) { mutableStateOf(initialCategory?.description ?: "") }
-    var showNameError by remember { mutableStateOf(false) }
+    var name by remember { mutableStateOf(initialCategory?.name ?: "") }
+    var description by remember { mutableStateOf(initialCategory?.description ?: "") }
+    var localError by remember { mutableStateOf<String?>(null) }
+
+    val lettersOnlyRegex = remember { Regex("^[a-zA-Z\\s]+$") }
+    val multiSpaceRegex = remember { Regex("\\s+") }
+
+    val isNameValid = remember(name) {
+        val cleaned = name.trim().replace(multiSpaceRegex, " ")
+        cleaned.length in 3..50 && cleaned.matches(lettersOnlyRegex)
+    }
+    val isDuplicateName = remember(name, existingCategories, initialCategory) {
+        val cleaned = name.trim().replace(multiSpaceRegex, " ")
+        existingCategories.any { cat ->
+            cat.id != initialCategory?.id &&
+                    cat.name.trim().replace(multiSpaceRegex, " ").equals(cleaned, ignoreCase = true)
+        }
+    }
+    val isDescValid = remember(description) {
+        val cleanedDesc = description.trim().replace(multiSpaceRegex, " ")
+        cleanedDesc.length in 5..250
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -333,32 +439,45 @@ private fun CategoryFormDialog(
             )
         },
         text = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.verticalScroll(rememberScrollState())
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = {
-                        name = it
-                        showNameError = false
+                    onValueChange = { input ->
+                        val filtered = input.filter { ch -> ch.isLetter() || ch == ' ' }.take(50)
+                        name = filtered
+                        localError = if (filtered.length != input.length && input.any { !it.isLetter() && it != ' ' }) {
+                            "Nama kategori hanya boleh berisi huruf dan spasi."
+                        } else {
+                            null
+                        }
+                        onClearError()
                     },
                     label = { Text(stringResource(R.string.admin_cat_label_name)) },
-                    isError = showNameError,
+                    supportingText = { Text("${name.length}/50 huruf (min. 3)") },
                     singleLine = true,
+                    isError = localError != null && (!isNameValid || isDuplicateName),
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = description,
-                    onValueChange = { description = it },
+                    onValueChange = { input ->
+                        if (input.length <= 250) {
+                            description = input
+                            localError = null
+                            onClearError()
+                        }
+                    },
                     label = { Text(stringResource(R.string.admin_cat_label_desc)) },
+                    supportingText = { Text("${description.length}/250 karakter (min. 5)") },
                     minLines = 2,
                     maxLines = 4,
+                    isError = localError != null && !isDescValid,
                     modifier = Modifier.fillMaxWidth()
                 )
-                if (showNameError) {
+                val errMsg = localError ?: externalError
+                if (!errMsg.isNullOrBlank()) {
                     Text(
-                        text = stringResource(R.string.admin_cat_err_name_empty),
+                        text = errMsg,
                         color = StatusRejectedText,
                         fontSize = 12.sp
                     )
@@ -368,11 +487,34 @@ private fun CategoryFormDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val cleanName = name.trim()
-                    if (cleanName.isBlank()) {
-                        showNameError = true
-                    } else {
-                        onSubmit(cleanName, description.trim().ifBlank { null })
+                    val cleanedName = name.trim().replace(multiSpaceRegex, " ")
+                    val cleanedDesc = description.trim().replace(multiSpaceRegex, " ")
+                    val unchanged = initialCategory != null &&
+                            cleanedName == initialCategory.name.trim().replace(multiSpaceRegex, " ") &&
+                            cleanedDesc == (initialCategory.description ?: "").trim().replace(multiSpaceRegex, " ")
+
+                    when {
+                        cleanedName.isBlank() || cleanedDesc.isBlank() -> {
+                            localError = "Nama kategori dan deskripsi wajib diisi semua."
+                        }
+                        cleanedName.length < 3 -> {
+                            localError = "Nama kategori minimal 3 huruf."
+                        }
+                        !cleanedName.matches(lettersOnlyRegex) -> {
+                            localError = "Nama kategori hanya boleh berisi huruf dan spasi."
+                        }
+                        isDuplicateName -> {
+                            localError = "Nama kategori sudah ada, gunakan nama lain."
+                        }
+                        cleanedDesc.length < 5 -> {
+                            localError = "Deskripsi kategori minimal 5 karakter."
+                        }
+                        unchanged -> {
+                            localError = "Belum ada perubahan data kategori."
+                        }
+                        else -> {
+                            onSubmit(cleanedName, cleanedDesc)
+                        }
                     }
                 },
                 enabled = !isSubmitting,
@@ -388,10 +530,7 @@ private fun CategoryFormDialog(
             }
         },
         dismissButton = {
-            TextButton(
-                enabled = !isSubmitting,
-                onClick = onDismiss
-            ) {
+            TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.admin_cat_btn_cancel), color = TextSecondary)
             }
         }

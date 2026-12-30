@@ -1,5 +1,6 @@
 package com.example.smartlapor.ui.screens.admin
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -8,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Campaign
+import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Search
@@ -24,6 +26,9 @@ import com.example.smartlapor.data.model.Announcement
 import com.example.smartlapor.data.model.AnnouncementRequest
 import com.example.smartlapor.ui.theme.*
 import com.example.smartlapor.ui.viewmodel.AdminViewModel
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,9 +54,11 @@ fun ManageAnnouncementScreen(
             snackbarHostState.showSnackbar(it)
             adminViewModel.clearMessages()
         }
-        uiState.errorMessage?.let {
-            snackbarHostState.showSnackbar(it)
-            adminViewModel.clearMessages()
+        if (!showFormDialog) {
+            uiState.errorMessage?.let {
+                snackbarHostState.showSnackbar(it)
+                adminViewModel.clearMessages()
+            }
         }
     }
 
@@ -123,7 +130,17 @@ fun ManageAnnouncementScreen(
                     .padding(vertical = 8.dp)
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
+            if (!uiState.isLoading && uiState.announcements.isNotEmpty()) {
+                Text(
+                    text = "${uiState.announcements.size} ${stringResource(R.string.admin_ann_title)}",
+                    color = TextSecondary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(bottom = 8.dp, start = 4.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
 
             if (uiState.isLoading) {
                 Box(
@@ -173,8 +190,14 @@ fun ManageAnnouncementScreen(
     if (showFormDialog) {
         AnnouncementFormDialog(
             initialAnnouncement = editingAnnouncement,
+            existingAnnouncements = uiState.announcements,
             isSubmitting = uiState.isSubmitting,
-            onDismiss = { showFormDialog = false },
+            externalError = uiState.errorMessage,
+            onClearError = { adminViewModel.clearMessages() },
+            onDismiss = {
+                adminViewModel.clearMessages()
+                showFormDialog = false
+            },
             onSubmit = { request ->
                 val target = editingAnnouncement
                 if (target == null) {
@@ -302,17 +325,64 @@ private fun AnnouncementItemCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AnnouncementFormDialog(
     initialAnnouncement: Announcement?,
+    existingAnnouncements: List<Announcement>,
     isSubmitting: Boolean,
+    externalError: String? = null,
+    onClearError: () -> Unit = {},
     onDismiss: () -> Unit,
     onSubmit: (AnnouncementRequest) -> Unit
 ) {
+    val errEmptyText = stringResource(R.string.admin_ann_err_empty)
+    val labelTitleText = stringResource(R.string.admin_ann_label_title)
+    val labelContentText = stringResource(R.string.admin_ann_label_content)
+    val labelDateText = stringResource(R.string.admin_ann_label_date)
+    val btnCancelText = stringResource(R.string.admin_ann_btn_cancel)
+    val btnSavingText = stringResource(R.string.admin_ann_btn_saving)
+    val btnSaveText = stringResource(R.string.admin_ann_btn_save)
+
     var title by remember { mutableStateOf(initialAnnouncement?.title ?: "") }
     var content by remember { mutableStateOf(initialAnnouncement?.content ?: "") }
-    var publishDate by remember { mutableStateOf(initialAnnouncement?.publishDate ?: "") }
-    var showValidationError by remember { mutableStateOf(false) }
+    var publishDate by remember { mutableStateOf(initialAnnouncement?.publishDate?.take(10) ?: "") }
+    var showDatePicker by remember { mutableStateOf(false) }
+    var localError by remember { mutableStateOf<String?>(null) }
+
+    val multiSpaceRegex = remember { Regex("\\s+") }
+    val today = remember { LocalDate.now() }
+    val todayStartMillis = remember(today) {
+        today.atStartOfDay(ZoneId.of("UTC")).toInstant().toEpochMilli()
+    }
+
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = try {
+            if (publishDate.isNotBlank()) {
+                LocalDate.parse(publishDate.trim().take(10))
+                    .atStartOfDay(ZoneId.of("UTC"))
+                    .toInstant()
+                    .toEpochMilli()
+            } else {
+                todayStartMillis
+            }
+        } catch (_: Exception) {
+            todayStartMillis
+        },
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                return utcTimeMillis >= todayStartMillis
+            }
+        }
+    )
+
+    val isDuplicateTitle = remember(title, existingAnnouncements, initialAnnouncement) {
+        val cleaned = title.trim().replace(multiSpaceRegex, " ")
+        existingAnnouncements.any { ann ->
+            ann.id != initialAnnouncement?.id &&
+                    ann.title.trim().replace(multiSpaceRegex, " ").equals(cleaned, ignoreCase = true)
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -330,35 +400,63 @@ private fun AnnouncementFormDialog(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = title,
-                    onValueChange = {
-                        title = it
-                        showValidationError = false
+                    onValueChange = { input ->
+                        title = input.take(80)
+                        localError = null
+                        onClearError()
                     },
-                    label = { Text(stringResource(R.string.admin_ann_label_title)) },
+                    label = { Text(labelTitleText) },
+                    supportingText = { Text("${title.length}/80 (min. 5)") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = content,
-                    onValueChange = {
-                        content = it
-                        showValidationError = false
+                    onValueChange = { input ->
+                        content = input.take(500)
+                        localError = null
+                        onClearError()
                     },
-                    label = { Text(stringResource(R.string.admin_ann_label_content)) },
+                    label = { Text(labelContentText) },
+                    supportingText = { Text("${content.length}/500 (min. 10)") },
                     minLines = 3,
                     maxLines = 5,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = publishDate,
-                    onValueChange = { publishDate = it },
-                    label = { Text(stringResource(R.string.admin_ann_label_date)) },
+                    onValueChange = {},
+                    readOnly = true,
+                    enabled = true,
+                    label = { Text(labelDateText) },
+                    placeholder = { Text(labelDateText) },
+                    supportingText = { Text(today.toString()) },
+                    trailingIcon = {
+                        IconButton(onClick = { showDatePicker = true }) {
+                            Icon(
+                                imageVector = Icons.Outlined.DateRange,
+                                contentDescription = labelDateText,
+                                tint = ForestGreenPrimary
+                            )
+                        }
+                    },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = PureWhite,
+                        unfocusedContainerColor = PureWhite,
+                        focusedBorderColor = ForestGreenDark,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = TextPrimary,
+                        unfocusedTextColor = TextPrimary
+                    ),
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showDatePicker = true }
                 )
-                if (showValidationError) {
+                val errMsg = localError ?: externalError
+                if (!errMsg.isNullOrBlank()) {
                     Text(
-                        text = stringResource(R.string.admin_ann_err_empty),
+                        text = errMsg,
                         color = StatusRejectedText,
                         fontSize = 12.sp
                     )
@@ -368,34 +466,93 @@ private fun AnnouncementFormDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    if (title.isBlank() || content.isBlank()) {
-                        showValidationError = true
-                    } else {
-                        onSubmit(
-                            AnnouncementRequest(
-                                title = title.trim(),
-                                content = content.trim(),
-                                publishDate = publishDate.trim().takeIf { it.isNotBlank() }
+                    val cleanedTitle = title.trim().replace(multiSpaceRegex, " ")
+                    val cleanedContent = content.trim()
+                    val cleanedDate = publishDate.trim()
+                    val parsedDate = try {
+                        if (cleanedDate.isNotBlank()) LocalDate.parse(cleanedDate.take(10)) else null
+                    } catch (_: Exception) {
+                        null
+                    }
+                    val unchanged = initialAnnouncement != null &&
+                            cleanedTitle == initialAnnouncement.title.trim().replace(multiSpaceRegex, " ") &&
+                            cleanedContent == initialAnnouncement.content.trim() &&
+                            cleanedDate == (initialAnnouncement.publishDate?.trim()?.take(10) ?: "")
+
+                    when {
+                        cleanedTitle.isBlank() || cleanedContent.isBlank() -> {
+                            localError = errEmptyText
+                        }
+                        cleanedTitle.length < 5 -> {
+                            localError = "$labelTitleText (min. 5)"
+                        }
+                        isDuplicateTitle -> {
+                            localError = "$labelTitleText ($cleanedTitle)"
+                        }
+                        cleanedContent.length < 10 -> {
+                            localError = "$labelContentText (min. 10)"
+                        }
+                        parsedDate != null && parsedDate.isBefore(today) -> {
+                            localError = "$labelDateText >= $today"
+                        }
+                        unchanged -> {
+                            localError = btnCancelText
+                        }
+                        else -> {
+                            onSubmit(
+                                AnnouncementRequest(
+                                    title = cleanedTitle,
+                                    content = cleanedContent,
+                                    publishDate = cleanedDate.takeIf { it.isNotBlank() }
+                                )
                             )
-                        )
+                        }
                     }
                 },
                 enabled = !isSubmitting,
                 colors = ButtonDefaults.buttonColors(containerColor = ForestGreenDark)
             ) {
-                Text(
-                    if (isSubmitting) {
-                        stringResource(R.string.admin_ann_btn_saving)
-                    } else {
-                        stringResource(R.string.admin_ann_btn_save)
-                    }
-                )
+                Text(if (isSubmitting) btnSavingText else btnSaveText)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.admin_ann_btn_cancel), color = TextSecondary)
+                Text(btnCancelText, color = TextSecondary)
             }
         }
     )
+
+    if (showDatePicker) {
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let { millis ->
+                            val pickedDate = Instant.ofEpochMilli(millis)
+                                .atZone(ZoneId.of("UTC"))
+                                .toLocalDate()
+                            publishDate = pickedDate.toString()
+                            localError = null
+                            onClearError()
+                        }
+                        showDatePicker = false
+                    }
+                ) {
+                    Text(
+                        text = btnSaveText,
+                        color = ForestGreenDark,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) {
+                    Text(btnCancelText, color = TextSecondary)
+                }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
+    }
 }

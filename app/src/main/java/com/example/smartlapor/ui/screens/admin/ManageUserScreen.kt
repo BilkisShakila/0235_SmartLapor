@@ -51,9 +51,11 @@ fun ManageUserScreen(
             snackbarHostState.showSnackbar(it)
             adminViewModel.clearMessages()
         }
-        uiState.errorMessage?.let {
-            snackbarHostState.showSnackbar(it)
-            adminViewModel.clearMessages()
+        if (!showFormDialog) {
+            uiState.errorMessage?.let {
+                snackbarHostState.showSnackbar(it)
+                adminViewModel.clearMessages()
+            }
         }
     }
 
@@ -125,7 +127,17 @@ fun ManageUserScreen(
                     .padding(vertical = 8.dp)
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
+            if (!uiState.isLoading && uiState.users.isNotEmpty()) {
+                Text(
+                    text = "${uiState.users.size} Pengguna terdaftar",
+                    color = TextSecondary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(bottom = 8.dp, start = 4.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
 
             if (uiState.isLoading) {
                 Box(
@@ -175,8 +187,14 @@ fun ManageUserScreen(
     if (showFormDialog) {
         UserFormDialog(
             initialUser = editingUser,
+            existingUsers = uiState.users,
             isSubmitting = uiState.isSubmitting,
-            onDismiss = { showFormDialog = false },
+            externalError = uiState.errorMessage,
+            onClearError = { adminViewModel.clearMessages() },
+            onDismiss = {
+                adminViewModel.clearMessages()
+                showFormDialog = false
+            },
             onSubmit = { request ->
                 val target = editingUser
                 if (target == null) {
@@ -323,7 +341,10 @@ private fun UserItemCard(
 @Composable
 private fun UserFormDialog(
     initialUser: User?,
+    existingUsers: List<User>,
     isSubmitting: Boolean,
+    externalError: String? = null,
+    onClearError: () -> Unit = {},
     onDismiss: () -> Unit,
     onSubmit: (AdminUserRequest) -> Unit
 ) {
@@ -331,7 +352,17 @@ private fun UserFormDialog(
     var email by remember { mutableStateOf(initialUser?.email ?: "") }
     var password by remember { mutableStateOf("") }
     var selectedRole by remember { mutableStateOf(initialUser?.role?.lowercase() ?: "user") }
-    var errorResId by remember { mutableStateOf<Int?>(null) }
+    var localError by remember { mutableStateOf<String?>(null) }
+
+    val lettersOnlyRegex = remember { Regex("^[a-zA-Z\\s]+$") }
+    val multiSpaceRegex = remember { Regex("\\s+") }
+
+    val isDuplicateEmail = remember(email, existingUsers, initialUser) {
+        val cleaned = email.trim()
+        existingUsers.any { usr ->
+            usr.id != initialUser?.id && usr.email.trim().equals(cleaned, ignoreCase = true)
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -349,11 +380,18 @@ private fun UserFormDialog(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = {
-                        name = it
-                        errorResId = null
+                    onValueChange = { input ->
+                        val filtered = input.filter { ch -> ch.isLetter() || ch == ' ' }.take(50)
+                        name = filtered
+                        localError = if (filtered.length != input.length && input.any { !it.isLetter() && it != ' ' }) {
+                            "Nama pengguna hanya boleh berisi huruf dan spasi."
+                        } else {
+                            null
+                        }
+                        onClearError()
                     },
                     label = { Text(stringResource(R.string.admin_usr_label_name)) },
+                    supportingText = { Text("${name.length}/50 huruf (min. 3)") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -361,7 +399,8 @@ private fun UserFormDialog(
                     value = email,
                     onValueChange = {
                         email = it
-                        errorResId = null
+                        localError = null
+                        onClearError()
                     },
                     label = { Text(stringResource(R.string.admin_usr_label_email)) },
                     singleLine = true,
@@ -371,7 +410,8 @@ private fun UserFormDialog(
                     value = password,
                     onValueChange = {
                         password = it
-                        errorResId = null
+                        localError = null
+                        onClearError()
                     },
                     label = {
                         Text(
@@ -380,6 +420,11 @@ private fun UserFormDialog(
                             } else {
                                 stringResource(R.string.admin_usr_label_password_optional)
                             }
+                        )
+                    },
+                    supportingText = {
+                        Text(
+                            if (initialUser == null) "Minimal 6 karakter" else "Kosongkan jika tidak diubah (min. 6 karakter)"
                         )
                     },
                     visualTransformation = PasswordVisualTransformation(),
@@ -404,9 +449,10 @@ private fun UserFormDialog(
                         label = { Text(stringResource(R.string.admin_usr_role_admin)) }
                     )
                 }
-                errorResId?.let { resId ->
+                val errMsg = localError ?: externalError
+                if (!errMsg.isNullOrBlank()) {
                     Text(
-                        text = stringResource(resId),
+                        text = errMsg,
                         color = StatusRejectedText,
                         fontSize = 12.sp
                     )
@@ -416,21 +462,43 @@ private fun UserFormDialog(
         confirmButton = {
             Button(
                 onClick = {
+                    val cleanedName = name.trim().replace(multiSpaceRegex, " ")
                     val trimmedEmail = email.trim()
+                    val unchanged = initialUser != null &&
+                            cleanedName == initialUser.name.trim().replace(multiSpaceRegex, " ") &&
+                            trimmedEmail.equals(initialUser.email.trim(), ignoreCase = true) &&
+                            selectedRole == initialUser.role.lowercase() &&
+                            password.isBlank()
+
                     when {
-                        name.isBlank() || trimmedEmail.isBlank() -> {
-                            errorResId = R.string.admin_usr_err_empty
+                        cleanedName.isBlank() || trimmedEmail.isBlank() -> {
+                            localError = "Nama dan email wajib diisi semua."
+                        }
+                        cleanedName.length < 3 -> {
+                            localError = "Nama pengguna minimal 3 huruf."
+                        }
+                        !cleanedName.matches(lettersOnlyRegex) -> {
+                            localError = "Nama pengguna hanya boleh berisi huruf dan spasi."
                         }
                         !Patterns.EMAIL_ADDRESS.matcher(trimmedEmail).matches() -> {
-                            errorResId = R.string.admin_usr_err_email_invalid
+                            localError = "Format email tidak valid."
+                        }
+                        isDuplicateEmail -> {
+                            localError = "Email sudah terdaftar, gunakan email lain."
                         }
                         initialUser == null && password.isBlank() -> {
-                            errorResId = R.string.admin_usr_err_password_empty
+                            localError = "Password wajib diisi untuk pengguna baru."
+                        }
+                        password.isNotBlank() && password.length < 6 -> {
+                            localError = "Password minimal 6 karakter."
+                        }
+                        unchanged -> {
+                            localError = "Belum ada perubahan data pengguna."
                         }
                         else -> {
                             onSubmit(
                                 AdminUserRequest(
-                                    name = name.trim(),
+                                    name = cleanedName,
                                     email = trimmedEmail,
                                     password = password.takeIf { it.isNotBlank() },
                                     role = selectedRole

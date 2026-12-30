@@ -47,9 +47,11 @@ fun ManageResponseScreen(
             snackbarHostState.showSnackbar(it)
             adminViewModel.clearMessages()
         }
-        uiState.errorMessage?.let {
-            snackbarHostState.showSnackbar(it)
-            adminViewModel.clearMessages()
+        if (!showFormDialog) {
+            uiState.errorMessage?.let {
+                snackbarHostState.showSnackbar(it)
+                adminViewModel.clearMessages()
+            }
         }
     }
 
@@ -121,7 +123,17 @@ fun ManageResponseScreen(
                     .padding(vertical = 8.dp)
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
+            if (!uiState.isLoading && uiState.responses.isNotEmpty()) {
+                Text(
+                    text = "${uiState.responses.size} ${stringResource(R.string.admin_res_title)}",
+                    color = TextSecondary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(bottom = 8.dp, start = 4.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
 
             if (uiState.isLoading) {
                 Box(
@@ -172,11 +184,16 @@ fun ManageResponseScreen(
         ResponseFormDialog(
             initialResponse = editingResponse,
             isSubmitting = uiState.isSubmitting,
-            onDismiss = { showFormDialog = false },
-            onSubmit = { reportId, content ->
+            externalError = uiState.errorMessage,
+            onClearError = { adminViewModel.clearMessages() },
+            onDismiss = {
+                adminViewModel.clearMessages()
+                showFormDialog = false
+            },
+            onSubmit = { reportId, content, statusUpdate ->
                 val target = editingResponse
                 if (target == null) {
-                    adminViewModel.createResponse(reportId, content) {
+                    adminViewModel.createResponse(reportId, content, statusUpdate) {
                         showFormDialog = false
                     }
                 } else {
@@ -290,12 +307,24 @@ private fun ResponseItemCard(
 private fun ResponseFormDialog(
     initialResponse: ReportResponse?,
     isSubmitting: Boolean,
+    externalError: String? = null,
+    onClearError: () -> Unit = {},
     onDismiss: () -> Unit,
-    onSubmit: (reportId: Int, content: String) -> Unit
+    onSubmit: (reportId: Int, content: String, statusUpdate: String) -> Unit
 ) {
+    val errReportIdText = stringResource(R.string.admin_res_err_report_id)
+    val errContentEmptyText = stringResource(R.string.admin_res_err_content_empty)
+    val labelContentText = stringResource(R.string.admin_res_label_content)
+    val btnCancelText = stringResource(R.string.admin_res_btn_cancel)
+    val btnSavingText = stringResource(R.string.admin_res_btn_saving)
+    val btnSaveText = stringResource(R.string.admin_res_btn_save)
+
     var reportIdText by remember { mutableStateOf(initialResponse?.reportId?.toString() ?: "") }
     var content by remember { mutableStateOf(initialResponse?.message ?: "") }
-    var errorResId by remember { mutableStateOf<Int?>(null) }
+    var selectedStatus by remember { mutableStateOf("in_progress") }
+    var localError by remember { mutableStateOf<String?>(null) }
+
+    val multiSpaceRegex = remember { Regex("\\s+") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -314,8 +343,9 @@ private fun ResponseFormDialog(
                 OutlinedTextField(
                     value = reportIdText,
                     onValueChange = {
-                        reportIdText = it.filter { ch -> ch.isDigit() }
-                        errorResId = null
+                        reportIdText = it.filter { ch -> ch.isDigit() }.take(9)
+                        localError = null
+                        onClearError()
                     },
                     label = { Text(stringResource(R.string.admin_res_label_report_id)) },
                     singleLine = true,
@@ -324,18 +354,59 @@ private fun ResponseFormDialog(
                 )
                 OutlinedTextField(
                     value = content,
-                    onValueChange = {
-                        content = it
-                        errorResId = null
+                    onValueChange = { input ->
+                        content = input.take(500)
+                        localError = null
+                        onClearError()
                     },
-                    label = { Text(stringResource(R.string.admin_res_label_content)) },
+                    label = { Text(labelContentText) },
+                    supportingText = { Text("${content.length}/500 (min. 5)") },
                     minLines = 3,
                     maxLines = 5,
                     modifier = Modifier.fillMaxWidth()
                 )
-                errorResId?.let { resId ->
+
+                // Pilihan status hanya saat Tambah Tanggapan (sesuai backend createResponse)
+                if (initialResponse == null) {
                     Text(
-                        text = stringResource(resId),
+                        text = stringResource(R.string.admin_status_label_select),
+                        fontSize = 12.sp,
+                        color = TextSecondary
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = selectedStatus == "in_progress",
+                            onClick = {
+                                selectedStatus = "in_progress"
+                                localError = null
+                                onClearError()
+                            },
+                            label = { Text(stringResource(R.string.status_in_progress)) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = StatusProgressBg,
+                                selectedLabelColor = StatusProgressText
+                            )
+                        )
+                        FilterChip(
+                            selected = selectedStatus == "resolved",
+                            onClick = {
+                                selectedStatus = "resolved"
+                                localError = null
+                                onClearError()
+                            },
+                            label = { Text(stringResource(R.string.status_resolved)) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = StatusResolvedBg,
+                                selectedLabelColor = StatusResolvedText
+                            )
+                        )
+                    }
+                }
+
+                val errMsg = localError ?: externalError
+                if (!errMsg.isNullOrBlank()) {
+                    Text(
+                        text = errMsg,
                         color = StatusRejectedText,
                         fontSize = 12.sp
                     )
@@ -346,29 +417,38 @@ private fun ResponseFormDialog(
             Button(
                 onClick = {
                     val parsedId = reportIdText.toIntOrNull()
-                    if (parsedId == null || parsedId <= 0) {
-                        errorResId = R.string.admin_res_err_report_id
-                    } else if (content.isBlank()) {
-                        errorResId = R.string.admin_res_err_content_empty
-                    } else {
-                        onSubmit(parsedId, content)
+                    val cleanedContent = content.trim().replace(multiSpaceRegex, " ")
+                    val unchanged = initialResponse != null &&
+                            cleanedContent == initialResponse.message.trim().replace(multiSpaceRegex, " ")
+
+                    when {
+                        parsedId == null || parsedId <= 0 -> {
+                            localError = errReportIdText
+                        }
+                        cleanedContent.isBlank() -> {
+                            localError = errContentEmptyText
+                        }
+                        cleanedContent.length < 5 -> {
+                            localError = "$labelContentText (min. 5)"
+                        }
+                        unchanged -> {
+                            localError = btnCancelText
+                        }
+                        else -> {
+                            onClearError()
+                            onSubmit(parsedId, cleanedContent, selectedStatus)
+                        }
                     }
                 },
                 enabled = !isSubmitting,
                 colors = ButtonDefaults.buttonColors(containerColor = ForestGreenDark)
             ) {
-                Text(
-                    if (isSubmitting) {
-                        stringResource(R.string.admin_res_btn_saving)
-                    } else {
-                        stringResource(R.string.admin_res_btn_save)
-                    }
-                )
+                Text(if (isSubmitting) btnSavingText else btnSaveText)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.admin_res_btn_cancel), color = TextSecondary)
+                Text(btnCancelText, color = TextSecondary)
             }
         }
     )
